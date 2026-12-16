@@ -1,22 +1,41 @@
+<div align="center">
+
 # GNOME GUI Control
 
-Command Palette estilo VS Code para **GNOME Shell (42–44)** com estética **Apple Liquid Glass** (vidro translúcido, borda especular, desfoque gaussiano em tempo real via `Shell.BlurEffect` e animações orgânicas), controle nativo de janelas/workspaces e **6 temas Catppuccin** (3 claros e 3 escuros).
+**Command Palette estilo VS Code para GNOME Shell com estética Apple Liquid Glass, 6 temas Catppuccin (claro e escuro), controle nativo de janelas/workspaces e auto-atualização.**
 
-## Recursos
+![GNOME Shell 42-44](https://img.shields.io/badge/GNOME%20Shell-42%20%E2%80%93%2044-4A86CF?style=flat-square&logo=gnome&logoColor=white)
+![Catppuccin 6 Themes](https://img.shields.io/badge/Catppuccin-6%20Themes-CBA6F7?style=flat-square)
+![X11 & Wayland](https://img.shields.io/badge/Display-X11%20%26%20Wayland-89B4FA?style=flat-square)
+![License: MIT](https://img.shields.io/badge/License-MIT-A6E3A1?style=flat-square)
 
-- **Command Palette centralizada**: abre no centro do monitor ativo (`Super + Shift + P` por padrão).
-- **Apple Liquid Glass com animações**:
-  - Superfície squircle (`28px`) com gradiente vítreo translúcido, borda especular superior e cápsula de busca (`999px`).
-  - Desfoque gaussiano em tempo real (`Shell.BlurEffect`) com intensidade e opacidade configuráveis.
-  - Animações fluidas (`Clutter.AnimationMode.EASE_OUT_BACK`) na abertura, fechamento, navegação e troca de tema.
-- **Execução nativa (X11 e Wayland)**: manipula workspaces, janelas e monitores diretamente via APIs do Mutter/GNOME Shell (sem `xdotool`).
-- **Leitura dinâmica de atalhos**: lê os atalhos reais configurados no `GSettings` (incluindo Pop Shell, quando instalado).
-- **Troca de tema ao vivo**: alterne entre os 6 temas diretamente pela própria paleta ou pelas preferências da extensão.
-- **Auto-atualização (Self-Update)**: comando `Sistema: Atualizar Extensão (GNOME GUI Control)` direto na listagem da paleta que consulta o último release no GitHub e atualiza a extensão automaticamente.
+<br/>
 
-## Temas Catppuccin (6 variantes)
+![GNOME GUI Control — Liquid Glass Command Palette](docs/images/hero-mocha.png)
+
+</div>
+
+---
+
+## O que é?
+
+O **GNOME GUI Control** traz uma **Command Palette centralizada** (`Super + Shift + P`) diretamente para o compositor do GNOME Shell. Em vez de memorizar dezenas de atalhos de janelas, workspaces, monitores e tiling, você abre a paleta, digita o que deseja fazer (com busca fuzzy) e executa com `Enter` — vendo também o atalho configurado em tempo real.
+
+## Recursos principais
+
+- **Estética Apple Liquid Glass:** painel squircle translúcido com borda especular iluminada, barra de busca em cápsula, desfoque gaussiano ao vivo (`Shell.BlurEffect`) e animações fluidas sem flicker.
+- **Execução nativa (X11 e Wayland):** controla workspaces, janelas e monitores diretamente pelas APIs do Mutter/GNOME Shell (sem depender de `xdotool`).
+- **Leitura dinâmica de atalhos:** lê os atalhos reais configurados no `GSettings` da sua sessão (incluindo atalhos do Pop Shell, quando instalado).
+- **6 temas Catppuccin (3 claros + 3 escuros):** alterne ao vivo pela própria paleta ou pela janela de preferências.
+- **Auto-atualização (Self-Update):** atualize a extensão diretamente pela listagem de comandos usando o último release publicado no GitHub.
+
+---
+
+## 6 Temas Catppuccin (Claro & Escuro)
 
 Baseados na [paleta oficial Catppuccin](https://catppuccin.com/palette/):
+
+![6 Temas Catppuccin](docs/images/themes-catppuccin.png)
 
 | Tema | Modo | Base | Mantle | Crust | Text | Accent |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -27,13 +46,33 @@ Baseados na [paleta oficial Catppuccin](https://catppuccin.com/palette/):
 | **Catppuccin Macchiato** | Escuro | `#24273a` | `#1e2030` | `#181926` | `#cad3f5` | `#b7bdf8` |
 | **Catppuccin Mocha** | Escuro | `#1e1e2e` | `#181825` | `#11111b` | `#cdd6f4` | `#cba6f7` |
 
-## Build e Instalação (local)
+---
+
+## Preferências com Pré-visualização ao Vivo
+
+A janela de configurações (`gnome-extensions prefs gnome-gui-control@luancomputacao`) inclui um **Live Preview** para testar tema, opacidade do vidro, intensidade do blur, animações e atalho global em tempo real:
+
+![Preferências com Live Preview](docs/images/preferences-preview.png)
+
+---
+
+## Auto-atualização (Self-Update)
+
+Na própria paleta, execute **`Atualizar Extensão (GNOME GUI Control)`**:
+1. A extensão consulta de forma assíncrona a última release em `github.com/<owner>/<repo>/releases/latest`.
+2. Compara a versão com a instalada atualmente.
+3. Se houver versão mais nova com um `.shell-extension.zip` anexado, baixa e instala via `gnome-extensions install --force` e notifica na área de trabalho.
+
+---
+
+## Instalação (local)
 
 ```bash
-# 1. Compilar schema GSettings e gerar o pacote .zip
-make pack
+# 1. Clonar o repositório
+git clone https://github.com/LuanComputacao/gnome-gui-control.git
+cd gnome-gui-control
 
-# 2. Instalar na sua sessão de usuário
+# 2. Compilar schema GSettings, empacotar e instalar na sessão do usuário
 make install
 ```
 
@@ -42,14 +81,16 @@ make install
 make enable
 ```
 
-Em Wayland, faça logout e login novamente antes de rodar `make enable`.
+Em **Wayland**, faça logout e login novamente antes de rodar `make enable`.
 
-## Uso
+---
 
-- **`Super + Shift + P`**: abrir/fechar a Command Palette
-- **`↑` / `↓`** (ou `Ctrl + P` / `Ctrl + N` / `Tab`): navegar
-- **`Enter`**: executar comando selecionado (ou aplicar tema ao vivo)
-- **`Esc`** ou clique fora: fechar
+## Atalhos e Uso
+
+- **`Super + Shift + P`**: abrir/fechar a Command Palette (configurável nas preferências)
+- **`↑` / `↓`** (ou `Ctrl + P` / `Ctrl + N` / `Tab`): navegar pelos comandos
+- **`Enter`**: executar comando selecionado ou aplicar tema ao vivo
+- **`Esc`** ou clique fora do painel: fechar
 
 ## Licença
 
