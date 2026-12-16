@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist gettext-domain="gnome-gui-control">
+  <schema id="org.gnome.shell.extensions.gnome-gui-control" path="/org/gnome/shell/extensions/gnome-gui-control/">
+    <key name="toggle-shortcut" type="as">
+      <default>['&lt;Super&gt;&lt;Shift&gt;p']</default>
+      <summary>Global shortcut to toggle the Command Palette</summary>
+    </key>
+
+    <key name="theme" type="s">
+      <default>'mocha'</default>
+      <choices>
+        <choice value="latte"/>
+        <choice value="latte-mauve"/>
+        <choice value="latte-rose"/>
+        <choice value="frappe"/>
+        <choice value="macchiato"/>
+        <choice value="mocha"/>
+      </choices>
+      <summary>Catppuccin theme variant (3 light, 3 dark)</summary>
+    </key>
+
+    <key name="enable-blur" type="b">
+      <default>true</default>
+      <summary>Enable live Liquid Glass background blur</summary>
+    </key>
+
+    <key name="blur-sigma" type="i">
+      <range min="0" max="60"/>
+      <default>32</default>
+      <summary>Gaussian blur intensity (sigma)</summary>
+    </key>
+
+    <key name="glass-opacity" type="i">
+      <range min="20" max="95"/>
+      <default>58</default>
+      <summary>Glass surface opacity percentage</summary>
+    </key>
+
+    <key name="enable-animations" type="b">
+      <default>true</default>
+      <summary>Enable fluid Liquid Glass spring animations</summary>
+    </key>
+
+    <key name="show-pop-shell-commands" type="b">
+      <default>true</default>
+      <summary>Include Pop Shell tiling commands when available</summary>
+    </key>
+
+    <key name="update-repo" type="s">
+      <default>'luancomputacao/gnome-gui-control'</default>
+      <summary>GitHub owner/repo used for self-update via GitHub Releases</summary>
+    </key>
+  </schema>
+</schemalist>

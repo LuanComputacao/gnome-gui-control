@@ -1,0 +1,19 @@
+# GNOME extension bundle & compiled schemas
+*.shell-extension.zip
+*.zip
+schemas/gschemas.compiled
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+.vscode/
+.idea/
+
+# Build & environment files
+build/
+dist/
+.env
+.env.*
