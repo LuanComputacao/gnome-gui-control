@@ -1,0 +1,427 @@
+/* GNOME GUI Control — Apple Liquid Glass + Catppuccin (6 Themes) */
+
+.cp-backdrop {
+    background-color: rgba(0, 0, 0, 0.14);
+}
+
+.cp-panel {
+    width: 700px;
+    border-radius: 28px;
+    padding: 0;
+    border: 1.5px solid rgba(255, 255, 255, 0.28);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.42),
+        0 24px 64px rgba(0, 0, 0, 0.42);
+}
+
+.cp-specular-rim {
+    height: 1px;
+    margin: 0 28px;
+    background-color: rgba(255, 255, 255, 0.45);
+}
+
+.cp-search-box {
+    padding: 16px 18px 12px 18px;
+}
+
+.cp-search-entry {
+    border-radius: 999px;
+    padding: 11px 18px;
+    font-size: 14px;
+    transition-duration: 120ms;
+}
+
+.cp-scroll {
+    max-height: 390px;
+    padding: 4px 0;
+}
+
+.cp-list {
+    padding: 4px 12px;
+    spacing: 4px;
+}
+
+.cp-row {
+    padding: 9px 14px;
+    border-radius: 14px;
+    border: 1px solid transparent;
+    spacing: 10px;
+    transition-duration: 120ms;
+}
+
+.cp-badge {
+    border-radius: 999px;
+    padding: 2px 10px;
+    font-size: 11px;
+    font-weight: bold;
+    min-width: 82px;
+    text-align: center;
+    transition-duration: 120ms;
+}
+
+.cp-title {
+    font-size: 13px;
+}
+
+.cp-keycap {
+    border-radius: 8px;
+    padding: 2px 8px;
+    font-family: monospace;
+    font-size: 11px;
+    font-weight: bold;
+    transition-duration: 120ms;
+}
+
+.cp-footer {
+    padding: 9px 20px;
+    border-radius: 0 0 28px 28px;
+}
+
+.cp-footer-label {
+    font-size: 11px;
+}
+
+/* ==========================================================================
+   1. Catppuccin Latte (Light · Blue #1e66f5)
+   ========================================================================== */
+.cp-theme-latte.cp-panel {
+    border: 1.5px solid rgba(255, 255, 255, 0.85);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.95),
+        0 24px 64px rgba(76, 79, 105, 0.22);
+}
+.cp-theme-latte .cp-specular-rim {
+    background-color: rgba(255, 255, 255, 0.95);
+}
+.cp-theme-latte .cp-search-box {
+    border-bottom: 1px solid rgba(76, 79, 105, 0.10);
+}
+.cp-theme-latte .cp-search-entry {
+    background-color: rgba(255, 255, 255, 0.48);
+    color: #4c4f69;
+    border: 1px solid rgba(255, 255, 255, 0.72);
+    box-shadow: inset 0 1px 2px rgba(76, 79, 105, 0.08);
+    caret-color: #1e66f5;
+}
+.cp-theme-latte .cp-search-entry:focus {
+    background-color: rgba(255, 255, 255, 0.65);
+    border-color: rgba(30, 102, 245, 0.75);
+}
+.cp-theme-latte .cp-row:hover {
+    background-color: rgba(255, 255, 255, 0.34);
+}
+.cp-theme-latte .cp-row-selected {
+    background-gradient-direction: vertical;
+    background-gradient-start: rgba(30, 102, 245, 0.22);
+    background-gradient-end: rgba(30, 102, 245, 0.14);
+    border: 1px solid rgba(30, 102, 245, 0.45);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+.cp-theme-latte .cp-badge {
+    background-color: rgba(30, 102, 245, 0.14);
+    color: #1e66f5;
+    border: 1px solid rgba(30, 102, 245, 0.26);
+}
+.cp-theme-latte .cp-title {
+    color: #4c4f69;
+}
+.cp-theme-latte .cp-keycap {
+    background-color: rgba(255, 255, 255, 0.62);
+    color: #4c4f69;
+    border: 1px solid rgba(76, 79, 105, 0.18);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+.cp-theme-latte .cp-footer {
+    border-top: 1px solid rgba(76, 79, 105, 0.10);
+    background-color: rgba(255, 255, 255, 0.24);
+}
+.cp-theme-latte .cp-footer-label {
+    color: #5c5f77;
+}
+
+/* ==========================================================================
+   2. Catppuccin Latte Mauve (Light · Mauve #8839ef)
+   ========================================================================== */
+.cp-theme-latte-mauve.cp-panel {
+    border: 1.5px solid rgba(255, 255, 255, 0.85);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.95),
+        0 24px 64px rgba(76, 79, 105, 0.22);
+}
+.cp-theme-latte-mauve .cp-specular-rim {
+    background-color: rgba(255, 255, 255, 0.95);
+}
+.cp-theme-latte-mauve .cp-search-box {
+    border-bottom: 1px solid rgba(76, 79, 105, 0.10);
+}
+.cp-theme-latte-mauve .cp-search-entry {
+    background-color: rgba(255, 255, 255, 0.48);
+    color: #4c4f69;
+    border: 1px solid rgba(255, 255, 255, 0.72);
+    box-shadow: inset 0 1px 2px rgba(76, 79, 105, 0.08);
+    caret-color: #8839ef;
+}
+.cp-theme-latte-mauve .cp-search-entry:focus {
+    background-color: rgba(255, 255, 255, 0.65);
+    border-color: rgba(136, 57, 239, 0.75);
+}
+.cp-theme-latte-mauve .cp-row:hover {
+    background-color: rgba(255, 255, 255, 0.34);
+}
+.cp-theme-latte-mauve .cp-row-selected {
+    background-gradient-direction: vertical;
+    background-gradient-start: rgba(136, 57, 239, 0.20);
+    background-gradient-end: rgba(136, 57, 239, 0.12);
+    border: 1px solid rgba(136, 57, 239, 0.45);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+.cp-theme-latte-mauve .cp-badge {
+    background-color: rgba(136, 57, 239, 0.14);
+    color: #8839ef;
+    border: 1px solid rgba(136, 57, 239, 0.26);
+}
+.cp-theme-latte-mauve .cp-title {
+    color: #4c4f69;
+}
+.cp-theme-latte-mauve .cp-keycap {
+    background-color: rgba(255, 255, 255, 0.62);
+    color: #4c4f69;
+    border: 1px solid rgba(76, 79, 105, 0.18);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+.cp-theme-latte-mauve .cp-footer {
+    border-top: 1px solid rgba(76, 79, 105, 0.10);
+    background-color: rgba(255, 255, 255, 0.24);
+}
+.cp-theme-latte-mauve .cp-footer-label {
+    color: #5c5f77;
+}
+
+/* ==========================================================================
+   3. Catppuccin Latte Rose (Light · Rose #ea76cb)
+   ========================================================================== */
+.cp-theme-latte-rose.cp-panel {
+    border: 1.5px solid rgba(255, 255, 255, 0.85);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.95),
+        0 24px 64px rgba(76, 79, 105, 0.22);
+}
+.cp-theme-latte-rose .cp-specular-rim {
+    background-color: rgba(255, 255, 255, 0.95);
+}
+.cp-theme-latte-rose .cp-search-box {
+    border-bottom: 1px solid rgba(76, 79, 105, 0.10);
+}
+.cp-theme-latte-rose .cp-search-entry {
+    background-color: rgba(255, 255, 255, 0.48);
+    color: #4c4f69;
+    border: 1px solid rgba(255, 255, 255, 0.72);
+    box-shadow: inset 0 1px 2px rgba(76, 79, 105, 0.08);
+    caret-color: #ea76cb;
+}
+.cp-theme-latte-rose .cp-search-entry:focus {
+    background-color: rgba(255, 255, 255, 0.65);
+    border-color: rgba(234, 118, 203, 0.85);
+}
+.cp-theme-latte-rose .cp-row:hover {
+    background-color: rgba(255, 255, 255, 0.34);
+}
+.cp-theme-latte-rose .cp-row-selected {
+    background-gradient-direction: vertical;
+    background-gradient-start: rgba(234, 118, 203, 0.24);
+    background-gradient-end: rgba(234, 118, 203, 0.14);
+    border: 1px solid rgba(234, 118, 203, 0.52);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+.cp-theme-latte-rose .cp-badge {
+    background-color: rgba(234, 118, 203, 0.18);
+    color: #b23892;
+    border: 1px solid rgba(234, 118, 203, 0.34);
+}
+.cp-theme-latte-rose .cp-title {
+    color: #4c4f69;
+}
+.cp-theme-latte-rose .cp-keycap {
+    background-color: rgba(255, 255, 255, 0.62);
+    color: #4c4f69;
+    border: 1px solid rgba(76, 79, 105, 0.18);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+.cp-theme-latte-rose .cp-footer {
+    border-top: 1px solid rgba(76, 79, 105, 0.10);
+    background-color: rgba(255, 255, 255, 0.24);
+}
+.cp-theme-latte-rose .cp-footer-label {
+    color: #5c5f77;
+}
+
+/* ==========================================================================
+   4. Catppuccin Frappé (Dark · Suave #8caaee)
+   ========================================================================== */
+.cp-theme-frappe.cp-panel {
+    border: 1.5px solid rgba(255, 255, 255, 0.22);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.28),
+        0 24px 64px rgba(0, 0, 0, 0.42);
+}
+.cp-theme-frappe .cp-specular-rim {
+    background-color: rgba(255, 255, 255, 0.32);
+}
+.cp-theme-frappe .cp-search-box {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+}
+.cp-theme-frappe .cp-search-entry {
+    background-color: rgba(255, 255, 255, 0.08);
+    color: #c6d0f5;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    caret-color: #8caaee;
+}
+.cp-theme-frappe .cp-search-entry:focus {
+    background-color: rgba(255, 255, 255, 0.12);
+    border-color: rgba(140, 170, 238, 0.72);
+}
+.cp-theme-frappe .cp-row:hover {
+    background-color: rgba(255, 255, 255, 0.08);
+}
+.cp-theme-frappe .cp-row-selected {
+    background-gradient-direction: vertical;
+    background-gradient-start: rgba(140, 170, 238, 0.30);
+    background-gradient-end: rgba(140, 170, 238, 0.18);
+    border: 1px solid rgba(140, 170, 238, 0.52);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
+}
+.cp-theme-frappe .cp-badge {
+    background-color: rgba(140, 170, 238, 0.16);
+    color: #8caaee;
+    border: 1px solid rgba(140, 170, 238, 0.28);
+}
+.cp-theme-frappe .cp-title {
+    color: #c6d0f5;
+}
+.cp-theme-frappe .cp-keycap {
+    background-color: rgba(255, 255, 255, 0.10);
+    color: #c6d0f5;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+}
+.cp-theme-frappe .cp-footer {
+    border-top: 1px solid rgba(255, 255, 255, 0.10);
+    background-color: rgba(0, 0, 0, 0.16);
+}
+.cp-theme-frappe .cp-footer-label {
+    color: #a5adce;
+}
+
+/* ==========================================================================
+   5. Catppuccin Macchiato (Dark · Equilibrado #b7bdf8)
+   ========================================================================== */
+.cp-theme-macchiato.cp-panel {
+    border: 1.5px solid rgba(255, 255, 255, 0.22);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.26),
+        0 24px 64px rgba(0, 0, 0, 0.48);
+}
+.cp-theme-macchiato .cp-specular-rim {
+    background-color: rgba(255, 255, 255, 0.30);
+}
+.cp-theme-macchiato .cp-search-box {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+}
+.cp-theme-macchiato .cp-search-entry {
+    background-color: rgba(255, 255, 255, 0.08);
+    color: #cad3f5;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    caret-color: #b7bdf8;
+}
+.cp-theme-macchiato .cp-search-entry:focus {
+    background-color: rgba(255, 255, 255, 0.12);
+    border-color: rgba(183, 189, 248, 0.72);
+}
+.cp-theme-macchiato .cp-row:hover {
+    background-color: rgba(255, 255, 255, 0.08);
+}
+.cp-theme-macchiato .cp-row-selected {
+    background-gradient-direction: vertical;
+    background-gradient-start: rgba(183, 189, 248, 0.28);
+    background-gradient-end: rgba(183, 189, 248, 0.16);
+    border: 1px solid rgba(183, 189, 248, 0.50);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
+}
+.cp-theme-macchiato .cp-badge {
+    background-color: rgba(183, 189, 248, 0.16);
+    color: #b7bdf8;
+    border: 1px solid rgba(183, 189, 248, 0.28);
+}
+.cp-theme-macchiato .cp-title {
+    color: #cad3f5;
+}
+.cp-theme-macchiato .cp-keycap {
+    background-color: rgba(255, 255, 255, 0.10);
+    color: #cad3f5;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+}
+.cp-theme-macchiato .cp-footer {
+    border-top: 1px solid rgba(255, 255, 255, 0.10);
+    background-color: rgba(0, 0, 0, 0.18);
+}
+.cp-theme-macchiato .cp-footer-label {
+    color: #a5adcb;
+}
+
+/* ==========================================================================
+   6. Catppuccin Mocha (Dark · Profundo #cba6f7)
+   ========================================================================== */
+.cp-theme-mocha.cp-panel {
+    border: 1.5px solid rgba(255, 255, 255, 0.20);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.25),
+        0 24px 64px rgba(0, 0, 0, 0.55);
+}
+.cp-theme-mocha .cp-specular-rim {
+    background-color: rgba(255, 255, 255, 0.28);
+}
+.cp-theme-mocha .cp-search-box {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+}
+.cp-theme-mocha .cp-search-entry {
+    background-color: rgba(255, 255, 255, 0.07);
+    color: #cdd6f4;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.11);
+    caret-color: #cba6f7;
+}
+.cp-theme-mocha .cp-search-entry:focus {
+    background-color: rgba(255, 255, 255, 0.11);
+    border-color: rgba(203, 166, 247, 0.72);
+}
+.cp-theme-mocha .cp-row:hover {
+    background-color: rgba(255, 255, 255, 0.07);
+}
+.cp-theme-mocha .cp-row-selected {
+    background-gradient-direction: vertical;
+    background-gradient-start: rgba(203, 166, 247, 0.28);
+    background-gradient-end: rgba(203, 166, 247, 0.16);
+    border: 1px solid rgba(203, 166, 247, 0.50);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+.cp-theme-mocha .cp-badge {
+    background-color: rgba(203, 166, 247, 0.16);
+    color: #cba6f7;
+    border: 1px solid rgba(203, 166, 247, 0.28);
+}
+.cp-theme-mocha .cp-title {
+    color: #cdd6f4;
+}
+.cp-theme-mocha .cp-keycap {
+    background-color: rgba(255, 255, 255, 0.09);
+    color: #cdd6f4;
+    border: 1px solid rgba(255, 255, 255, 0.20);
+}
+.cp-theme-mocha .cp-footer {
+    border-top: 1px solid rgba(255, 255, 255, 0.09);
+    background-color: rgba(0, 0, 0, 0.20);
+}
+.cp-theme-mocha .cp-footer-label {
+    color: #a6adc8;
+}
