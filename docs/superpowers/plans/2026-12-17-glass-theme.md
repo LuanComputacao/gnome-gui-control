@@ -704,6 +704,87 @@ Esperado:
 
 ---
 
+### Task 10: Efeitos Liquid Glass no Shell e transições no GTK (fase 3b, spec §13)
+
+Trabalhe no master do glass-theme, depois do merge da Task 5. Esta task e a Task 6 mexem no `extension.js`, então rodam uma depois da outra.
+
+**Files:**
+- **Create:**
+  - `extension/glass.js`: `GlassSurface`, que liga o desfoque, a máscara arredondada e a borda especular a um ator e os desliga;
+  - `extension/liquid.js`: cópia de `gnome-gui-control/liquid.js`;
+  - `extension/effects.js`: `Effects`, que aplica tudo nas superfícies e faz as animações;
+  - `src/sass/gnome-shell/_glass-effects.scss`;
+  - `tests/harness/glass.js`.
+- **Modify:**
+  - `extension/extension.js`: cria `Effects` no enable e o destrói no disable, seguindo as chaves;
+  - o schema, com as chaves `liquid-glass` (b, true) e `liquid-animations` (b, true);
+  - `extension/prefs.js`: dois switches, "Vidro fosco" e "Animações líquidas";
+  - `src/main/gnome-shell/gnome-shell-{42,44}.scss`: importar `glass-effects`;
+  - `src/sass/gtk/_common-3.0.scss`, `_common-4.0.scss` e `src/sass/_variables.scss`: transições;
+  - `tests/build.sh`: conferir que o gtk.css tem `transition` em `button`.
+
+**Interfaces:**
+- **Consumes:**
+  - `RoundedMaskEffect`, a técnica de vidro e a seleção líquida de `gnome-gui-control/extension.js` (linhas 22-39, 285-330, 380-445 e 545-600) e de `liquid.js`. Copie; não importe.
+  - As regras de `gnome-gui-control/docs/LAYOUT.md`, §3.1 a §3.4: âncoras 0×0, sem box-shadow no ator com desfoque, máscara GLSL e geometria da pílula.
+- **Produces:**
+  - `new GlassSurface(actor, {radius, rim})` com `.destroy()`;
+  - `new Effects(settings)` com `.destroy()`.
+
+- [ ] **Step 1: Harness primeiro.** Escreva `tests/harness/glass.js` para `tests/nested.sh`. Ele cria um fundo listrado preto e branco, de alto contraste, como o `gnome-gui-control/dev/harness/corner.js`. Para macos-light e macos-dark, captura nesta ordem:
+  1. a barra;
+  2. um menu da barra no meio da animação (cerca de 120 ms) e depois de assentado;
+  3. o menu do sistema (`aggregateMenu` ou `quickSettings`);
+  4. o calendário;
+  5. uma notificação;
+  6. o OSD (`Main.osdWindowManager.show(-1, Gio.ThemedIcon.new('audio-volume-high-symbolic'), null, 0.6)`);
+  7. o dock, se houver;
+  8. o mesmo menu com a pílula em 3 itens (logue as posições da pílula).
+
+  Depois: mede a taxa de quadros abrindo e fechando um menu 10 vezes, com `liquid-glass` e `liquid-animations` ligadas e com as duas desligadas, contando `after-paint` do stage e logando `GGC-FPS on=<n> off=<n>`. Em seguida faz enable→disable→enable e confere que nada sobra: protótipos originais, nenhum ator `glass-*` em `Main.layoutManager.uiGroup`, nenhum efeito `glass-*` na barra. Termina logando `GGC-CHECK ok|<falhas>` e `GGC-DONE`. Rode e veja falhar.
+
+- [ ] **Step 2: Vidro.** Em `glass.js`, use a técnica da paleta: clone mais desfoque de ator mais `RoundedMaskEffect`, ou desfoque `BACKGROUND` com máscara, se o recorte dos cantos funcionar. Prove com captura ampliada dos cantos. Na borda especular, use `sigma` 30 e `brightness` 0.9, iguais aos da barra. O efeito é criado na abertura e destruído no fechamento ou no `destroy` do ator. Superfícies:
+  - menus: envolva `BoxPointer.BoxPointer.prototype.open` e `close`, guardando os originais;
+  - banners: `Main.messageTray._bannerBin`;
+  - OSD: `Main.osdWindowManager._osdWindows`;
+  - Alt+Tab: `SwitcherPopup.SwitcherPopup.prototype._init` ou `show`;
+  - dock: `#dashtodockContainer .dash-background`, se existir.
+  - Tudo com proteção de versão (42/43/44) e `?.`. Superfície ausente é ignorada, sem exceção.
+
+- [ ] **Step 3: Animações.** Com `liquid-animations` ligada e as animações do sistema ligadas:
+  - o menu abre com escala 0.94→1 e opacidade 0→255 em 280 ms com overshoot (curva de `liquid.js` ou `Clutter.AnimationMode.EASE_OUT_BACK`), com o pivô do lado da seta, e fecha em 140 ms com fade e escala 0.98;
+  - o OSD entra com escala 0.9→1 e mola;
+  - a pílula líquida fica atrás dos itens de cada menu aberto e segue o `hover` e o `key-focus-in`. Ela estica até o próximo item e assenta balançando, com a geometria de `liquid.js`. O hover próprio dos itens fica transparente pela classe `.glass-liquid-menu`.
+  - Com `enable_animations` desligado, nada anima.
+
+- [ ] **Step 4: CSS.** `_glass-effects.scss`:
+  - `transition-duration: 150ms` em `.popup-menu-item`, `.button`, `.panel-button` e nos toggles rápidos;
+  - classes `.glass-rim`, com 1px `rgba(255,255,255,.35)` no topo, e `.glass-liquid-menu`.
+
+  GTK:
+  - variáveis `$ease_out: cubic-bezier(0.25, 0.46, 0.45, 0.94)` e `$spring: cubic-bezier(0.34, 1.56, 0.64, 1)`;
+  - `transition: all 200ms $ease_out` em button, row, entry, tab, check e radio;
+  - o botão do switch com `transition: all 250ms $spring`.
+
+  Teste no `tests/build.sh`: o gtk.css de cada variante tem `transition` numa regra de `button`.
+
+- [ ] **Step 5: Chaves e prefs.** Mudar `liquid-glass` ou `liquid-animations` aplica ou remove os efeitos ao vivo, sem reabilitar a extensão. Rode `tests/prefs.sh` e abra a imagem.
+
+- [ ] **Step 6: Rodar e conferir.** Rode:
+  - `bash tests/build.sh`;
+  - `bash tests/nested.sh tests/harness/glass.js`;
+  - `bash tests/nested.sh tests/harness/shell.js`, para não regredir.
+
+  Abra as capturas e confira:
+  - listras borradas sob cada superfície;
+  - cantos sem quadrado nem halo;
+  - pílula correta;
+  - `GGC-FPS` reportado, sem queda abaixo de 80% do "off";
+  - nenhum `JS ERROR` da glass-theme;
+  - `GGC-CHECK ok`.
+
+  Commit: `feat: Liquid Glass surfaces and animations in the Shell, transitions in GTK`.
+
 ### Task 6: Cantos arredondados — viabilidade e decisão (fase 5)
 
 **Files:**
