@@ -4,6 +4,7 @@ const {Gdk, Gio, GLib, Gtk} = imports.gi;
 const ExtensionUtils = imports.misc.extensionUtils;
 const Me = ExtensionUtils.getCurrentExtension();
 const Themes = Me.imports.themes;
+const Liquid = Me.imports.liquid;
 
 function init() {
 }
@@ -45,18 +46,16 @@ function _addRow(listBox, title, subtitle, controlWidget) {
     listBox.append(row);
 }
 
-function _makePreviewRow(category, titleText, keyLabels, selected) {
+function _makePreviewRow(iconName, titleText, keyLabels) {
     const row = new Gtk.Box({
         orientation: Gtk.Orientation.HORIZONTAL,
         spacing: 10,
     });
     row.add_css_class('ggc-preview-row');
-    if (selected)
-        row.add_css_class('ggc-preview-row-selected');
 
-    const badge = new Gtk.Label({label: category});
-    badge.add_css_class('ggc-preview-badge');
-    row.append(badge);
+    const icon = new Gtk.Image({gicon: Gio.ThemedIcon.new_from_names([iconName, 'view-grid-symbolic'])});
+    icon.add_css_class('ggc-preview-icon');
+    row.append(icon);
 
     const title = new Gtk.Label({
         label: titleText,
@@ -68,7 +67,7 @@ function _makePreviewRow(category, titleText, keyLabels, selected) {
 
     const keysBox = new Gtk.Box({
         orientation: Gtk.Orientation.HORIZONTAL,
-        spacing: 4,
+        spacing: 5,
     });
     for (const k of keyLabels) {
         const cap = new Gtk.Label({label: k});
@@ -80,29 +79,29 @@ function _makePreviewRow(category, titleText, keyLabels, selected) {
     return {row, title, keysBox};
 }
 
-function _buildPreviewCss(theme, opacityPct, enableBlur, blurSigma, enableAnimations) {
+function _lighten(hex, amount) {
+    const n = parseInt(hex.slice(1), 16);
+    return `#${[n >> 16, (n >> 8) & 255, n & 255]
+        .map(v => Math.round(v + (255 - v) * amount).toString(16).padStart(2, '0'))
+        .join('')}`;
+}
+
+// Mirrors stylesheet.css (scaled to fit the preferences window).
+function _buildPreviewCss(theme, opacityPct) {
     const alpha = Math.max(0.20, Math.min(0.95, opacityPct / 100));
     const grad = Themes.glassGradient(theme, alpha);
     const isLight = theme.mode === 'light';
-    const borderColor = isLight ? 'rgba(255, 255, 255, 0.85)' : 'rgba(255, 255, 255, 0.24)';
-    const rimColor = isLight ? 'rgba(255, 255, 255, 0.95)' : 'rgba(255, 255, 255, 0.34)';
-    const searchBg = isLight ? 'rgba(255, 255, 255, 0.54)' : 'rgba(255, 255, 255, 0.09)';
-    const searchBorder = isLight ? 'rgba(255, 255, 255, 0.78)' : 'rgba(255, 255, 255, 0.18)';
-    const selBgStart = Themes.hexToRgba(theme.accent, isLight ? 0.22 : 0.30);
-    const selBgEnd = Themes.hexToRgba(theme.accent, isLight ? 0.13 : 0.17);
-    const selBorder = Themes.hexToRgba(theme.accent, 0.52);
-    const badgeBg = Themes.hexToRgba(theme.accent, 0.16);
-    const badgeBorder = Themes.hexToRgba(theme.accent, 0.30);
-    const badgeColor = (theme.id === 'latte-rose') ? '#b23892' : theme.accent;
-    const keyBg = isLight ? 'rgba(255, 255, 255, 0.65)' : 'rgba(255, 255, 255, 0.10)';
-    const keyBorder = isLight ? 'rgba(76, 79, 105, 0.20)' : 'rgba(255, 255, 255, 0.22)';
-    const footerBg = isLight ? 'rgba(255, 255, 255, 0.24)' : 'rgba(0, 0, 0, 0.18)';
-    const divider = isLight ? 'rgba(76, 79, 105, 0.12)' : 'rgba(255, 255, 255, 0.10)';
+    const borderColor = isLight ? 'rgba(255, 255, 255, 0.85)' : 'rgba(255, 255, 255, 0.22)';
+    const searchBg = isLight ? 'rgba(255, 255, 255, 0.48)' : Themes.hexToRgba(theme.crust, 0.32);
+    const searchBorder = isLight ? 'rgba(255, 255, 255, 0.72)' : 'rgba(255, 255, 255, 0.16)';
+    const divider = isLight ? 'rgba(76, 79, 105, 0.10)' : 'rgba(255, 255, 255, 0.10)';
+    const pillTop = Themes.hexToRgba(_lighten(theme.accent, 0.2), 0.96);
+    const pillBottom = Themes.hexToRgba(theme.accent, isLight ? 0.88 : 0.86);
+    // White on rose fails contrast, as in stylesheet.css.
+    const onAccent = !isLight ? theme.base : theme.id === 'latte-rose' ? '#1e1e2e' : '#ffffff';
+    const keyBg = isLight ? 'rgba(255, 255, 255, 0.62)' : Themes.hexToRgba(theme.crust, 0.80);
+    const keyBorder = isLight ? 'rgba(76, 79, 105, 0.18)' : 'rgba(255, 255, 255, 0.08)';
     const shadow = isLight ? 'rgba(76, 79, 105, 0.24)' : 'rgba(0, 0, 0, 0.48)';
-    const transitionMs = enableAnimations ? '260ms' : '0ms';
-    const blurHintShadow = enableBlur && blurSigma > 0
-        ? `0 20px 48px ${shadow}`
-        : `0 12px 26px ${shadow}`;
 
     return `
         .ggc-preview-stage {
@@ -118,23 +117,21 @@ function _buildPreviewCss(theme, opacityPct, enableBlur, blurSigma, enableAnimat
             border: 1px solid rgba(255, 255, 255, 0.18);
         }
         .ggc-preview-panel {
-            border-radius: 24px;
+            border-radius: 20px;
             background-image: linear-gradient(180deg, ${grad.start} 0%, ${grad.end} 100%);
             border: 1px solid ${borderColor};
-            box-shadow: inset 0 1px 0 ${rimColor}, ${blurHintShadow};
-            transition: all ${transitionMs} cubic-bezier(0.22, 1, 0.36, 1);
-        }
-        .ggc-preview-panel.ggc-preview-pulse {
-            transform: scale(0.92) translateY(8px);
-            opacity: 0.55;
+            box-shadow: 0 20px 48px ${shadow};
         }
         .ggc-preview-rim {
             min-height: 1px;
-            margin: 0 24px;
-            background-color: ${rimColor};
+            margin: 0 20px;
+            background-image: linear-gradient(90deg,
+                rgba(255, 255, 255, 0) 0%,
+                rgba(255, 255, 255, 0.75) 50%,
+                rgba(255, 255, 255, 0) 100%);
         }
         .ggc-preview-search-box {
-            padding: 12px 14px 10px 14px;
+            padding: 13px;
             border-bottom: 1px solid ${divider};
         }
         .ggc-preview-search {
@@ -142,55 +139,53 @@ function _buildPreviewCss(theme, opacityPct, enableBlur, blurSigma, enableAnimat
             padding: 8px 14px;
             background-color: ${searchBg};
             border: 1px solid ${searchBorder};
+        }
+        .ggc-preview-search-icon {
+            -gtk-icon-size: 16px;
+            color: ${theme.subtext};
+        }
+        .ggc-preview-search-text {
             color: ${theme.text};
-            font-size: 13px;
+            font-size: 18px;
         }
         .ggc-preview-list {
-            padding: 8px 10px;
+            padding: 13px;
         }
         .ggc-preview-row {
-            padding: 7px 10px;
-            border-radius: 12px;
+            padding: 7px 11px 7px 12px;
+            border-radius: 10px;
             border: 1px solid transparent;
         }
+        .ggc-preview-pill,
         .ggc-preview-row-selected {
-            background-image: linear-gradient(180deg, ${selBgStart} 0%, ${selBgEnd} 100%);
-            border: 1px solid ${selBorder};
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.50);
+            background-image: linear-gradient(180deg, ${pillTop} 0%, ${pillBottom} 100%);
         }
-        .ggc-preview-badge {
-            border-radius: 999px;
-            padding: 2px 8px;
-            font-size: 10px;
-            font-weight: bold;
-            background-color: ${badgeBg};
-            color: ${badgeColor};
-            border: 1px solid ${badgeBorder};
-            min-width: 72px;
+        .ggc-preview-hopping .ggc-preview-row-selected {
+            border-color: transparent;
+            background-image: none;
+        }
+        .ggc-preview-icon {
+            -gtk-icon-size: 18px;
+            color: ${theme.text};
         }
         .ggc-preview-title {
             color: ${theme.text};
-            font-size: 12px;
+            font-size: 15px;
+        }
+        .ggc-preview-row-selected .ggc-preview-icon,
+        .ggc-preview-row-selected .ggc-preview-title {
+            color: ${onAccent};
         }
         .ggc-preview-keycap {
-            border-radius: 6px;
-            padding: 1px 6px;
+            border-radius: 5px;
+            padding: 2px 7px;
             font-family: monospace;
-            font-size: 10px;
-            font-weight: bold;
+            font-size: 12px;
             background-color: ${keyBg};
             color: ${theme.text};
             border: 1px solid ${keyBorder};
-        }
-        .ggc-preview-footer {
-            padding: 7px 14px;
-            border-top: 1px solid ${divider};
-            background-color: ${footerBg};
-            border-bottom-left-radius: 24px;
-            border-bottom-right-radius: 24px;
-        }
-        .ggc-preview-footer-label {
-            color: ${theme.subtext};
-            font-size: 10px;
         }
     `;
 }
@@ -233,9 +228,9 @@ function buildPrefsWidget() {
         hexpand: true,
     });
     previewHeading.add_css_class('heading');
-    const pulseBtn = new Gtk.Button({label: 'Testar animação'});
+    const testAnimBtn = new Gtk.Button({label: 'Testar animação'});
     previewHeaderBox.append(previewHeading);
-    previewHeaderBox.append(pulseBtn);
+    previewHeaderBox.append(testAnimBtn);
     root.append(previewHeaderBox);
 
     // Live Preview Stage
@@ -254,48 +249,45 @@ function buildPrefsWidget() {
 
     const searchBox = new Gtk.Box({orientation: Gtk.Orientation.VERTICAL});
     searchBox.add_css_class('ggc-preview-search-box');
-    const searchMock = new Gtk.Label({
-        label: '⌕   workspace',
-        halign: Gtk.Align.FILL,
-        xalign: 0.0,
+    const searchMock = new Gtk.Box({
+        orientation: Gtk.Orientation.HORIZONTAL,
+        spacing: 10,
     });
     searchMock.add_css_class('ggc-preview-search');
+    const searchIcon = new Gtk.Image({icon_name: 'edit-find-symbolic'});
+    searchIcon.add_css_class('ggc-preview-search-icon');
+    const searchText = new Gtk.Label({label: 'workspace', xalign: 0.0});
+    searchText.add_css_class('ggc-preview-search-text');
+    searchMock.append(searchIcon);
+    searchMock.append(searchText);
     searchBox.append(searchMock);
     previewPanel.append(searchBox);
 
+    // At rest the selected row draws the pill itself (CSS). While hopping, a
+    // free pill on a layer under the rows (they are an overlay on top of it)
+    // carries the liquid motion, as in the palette.
+    const listOverlay = new Gtk.Overlay();
+    listOverlay.add_css_class('ggc-preview-list');
+    const pillLayer = new Gtk.Box({orientation: Gtk.Orientation.VERTICAL});
+    const pill = new Gtk.Box({valign: Gtk.Align.START, visible: false});
+    pill.add_css_class('ggc-preview-pill');
+    pillLayer.append(pill);
+    listOverlay.set_child(pillLayer);
+
     const previewList = new Gtk.Box({
         orientation: Gtk.Orientation.VERTICAL,
-        spacing: 4,
+        spacing: 5,
     });
-    previewList.add_css_class('ggc-preview-list');
-
-    const row1 = _makePreviewRow('Workspaces', 'Ir para Workspace Abaixo', ['Ctrl', 'Super', '↓'], true);
-    const row2 = _makePreviewRow('Janelas', 'Maximizar / Restaurar Janela', ['Super', 'M'], false);
-    const row3 = _makePreviewRow('Tema', 'Catppuccin Mocha', ['Escuro'], false);
-    previewList.append(row1.row);
-    previewList.append(row2.row);
-    previewList.append(row3.row);
-    previewPanel.append(previewList);
-
-    const previewFooter = new Gtk.Box({
-        orientation: Gtk.Orientation.HORIZONTAL,
-        spacing: 8,
-    });
-    previewFooter.add_css_class('ggc-preview-footer');
-    const footerLeft = new Gtk.Label({
-        label: 'Atalho: <Super><Shift>p',
-        halign: Gtk.Align.START,
-        hexpand: true,
-    });
-    footerLeft.add_css_class('ggc-preview-footer-label');
-    const footerRight = new Gtk.Label({
-        label: 'Blur: 32px  •  Vidro: 58%',
-        halign: Gtk.Align.END,
-    });
-    footerRight.add_css_class('ggc-preview-footer-label');
-    previewFooter.append(footerLeft);
-    previewFooter.append(footerRight);
-    previewPanel.append(previewFooter);
+    const rows = [
+        _makePreviewRow('view-dual-symbolic', 'Ir para Workspace Abaixo', ['Ctrl', 'Super', '↓']),
+        _makePreviewRow('focus-windows-symbolic', 'Maximizar / Restaurar Janela', ['Super', 'M']),
+        _makePreviewRow('applications-graphics-symbolic', 'Catppuccin Mocha', ['Escuro']),
+    ];
+    for (const r of rows)
+        previewList.append(r.row);
+    listOverlay.add_overlay(previewList);
+    listOverlay.set_measure_overlay(previewList, true);
+    previewPanel.append(listOverlay);
 
     stage.append(previewPanel);
     root.append(stage);
@@ -310,55 +302,84 @@ function buildPrefsWidget() {
         );
     }
 
-    let pulseTimerId = 0;
+    let selected = 0;
+    let hopTickId = 0;
 
-    function updatePreview() {
-        const themeId = settings.get_string('theme');
-        const theme = Themes.getTheme(themeId);
-        const opacityPct = settings.get_int('glass-opacity');
-        const enableBlur = settings.get_boolean('enable-blur');
-        const blurSigma = settings.get_int('blur-sigma');
-        const enableAnimations = settings.get_boolean('enable-animations');
-        const shortcuts = settings.get_strv('toggle-shortcut');
-        const shortcutText = shortcuts[0] || '<Super><Shift>p';
+    const rowRect = i => {
+        const [ok, rect] = rows[i].row.compute_bounds(previewList);
+        return ok && rect.size.height > 0 ? rect : null;
+    };
 
-        row3.title.set_label(theme.label);
-        const modeCap = row3.keysBox.get_first_child();
-        if (modeCap && typeof modeCap.set_label === 'function')
-            modeCap.set_label(theme.mode === 'light' ? 'Claro' : 'Escuro');
+    const markSelected = () => rows.forEach((r, i) => {
+        if (i === selected)
+            r.row.add_css_class('ggc-preview-row-selected');
+        else
+            r.row.remove_css_class('ggc-preview-row-selected');
+    });
 
-        footerLeft.set_label(`Atalho: ${shortcutText}`);
-        const blurLabel = enableBlur ? `Blur: ${blurSigma}px` : 'Blur: Off';
-        const animLabel = enableAnimations ? 'Anim: On' : 'Anim: Off';
-        footerRight.set_label(`${blurLabel}  •  Vidro: ${opacityPct}%  •  ${animLabel}`);
+    // Kept inside the rows (overshoot past them would resize the preview).
+    // shortcut: no widening past the row (margins can't go negative); the
+    // palette itself does widen slightly while squashed.
+    const setPill = (top, height, widthScale, rowWidth) => {
+        const last = rowRect(rows.length - 1);
+        const bottom = last ? last.origin.y + last.size.height : top + height;
+        top = Math.max(0, top);
+        pill.margin_top = Math.round(top);
+        pill.height_request = Math.max(1, Math.round(Math.min(height, bottom - top)));
+        pill.margin_start = pill.margin_end = Math.max(0, Math.round(rowWidth * (1 - widthScale) / 2));
+    };
 
-        const css = _buildPreviewCss(theme, opacityPct, enableBlur, blurSigma, enableAnimations);
-        cssProvider.load_from_data(css, -1);
-    }
+    markSelected();
 
-    pulseBtn.connect('clicked', () => {
-        if (!settings.get_boolean('enable-animations'))
+    // "Testar animação": liquid hop to the next row (same motion as the palette).
+    testAnimBtn.connect('clicked', () => {
+        const fromRow = rowRect(selected);
+        selected = (selected + 1) % rows.length;
+        const r = rowRect(selected);
+        if (!fromRow || !r || !settings.get_boolean('enable-animations')) {
+            markSelected();
             return;
-        if (pulseTimerId) {
-            GLib.source_remove(pulseTimerId);
-            pulseTimerId = 0;
         }
-        previewPanel.add_css_class('ggc-preview-pulse');
-        pulseTimerId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 220, () => {
-            previewPanel.remove_css_class('ggc-preview-pulse');
-            pulseTimerId = 0;
+        // Mid-hop clicks continue from where the pill is.
+        const from = hopTickId
+            ? {top: pill.margin_top, height: pill.height_request}
+            : {top: fromRow.origin.y, height: fromRow.size.height};
+        const to = {top: r.origin.y, height: r.size.height};
+        if (hopTickId)
+            pillLayer.remove_tick_callback(hopTickId);
+
+        listOverlay.add_css_class('ggc-preview-hopping');
+        pill.show();
+        const start = pillLayer.get_frame_clock().get_frame_time();
+        let marked = false;
+        hopTickId = pillLayer.add_tick_callback((_widget, clock) => {
+            const t = Math.min(1, (clock.get_frame_time() - start) / 1000 / Liquid.LIQUID_MS);
+            const f = Liquid.liquidFrame(t, from, to);
+            setPill(f.top, f.height, f.widthScale, r.size.width);
+            if (!marked && f.lead >= 0.5) {
+                marked = true;
+                markSelected();
+            }
+            if (t < 1)
+                return GLib.SOURCE_CONTINUE;
+            hopTickId = 0;
+            pill.hide();
+            listOverlay.remove_css_class('ggc-preview-hopping');
+            markSelected();
             return GLib.SOURCE_REMOVE;
         });
     });
 
+    function updatePreview() {
+        const theme = Themes.getTheme(settings.get_string('theme'));
+        rows[2].title.set_label(theme.label);
+        rows[2].keysBox.get_first_child().set_label(theme.mode === 'light' ? 'Claro' : 'Escuro');
+        cssProvider.load_from_data(_buildPreviewCss(theme, settings.get_int('glass-opacity')));
+    }
+
     const changedSignal = settings.connect('changed', () => updatePreview());
     scrolled.connect('destroy', () => {
-        if (changedSignal)
-            settings.disconnect(changedSignal);
-        if (pulseTimerId) {
-            GLib.source_remove(pulseTimerId);
-            pulseTimerId = 0;
-        }
+        settings.disconnect(changedSignal);
         if (display)
             Gtk.StyleContext.remove_provider_for_display(display, cssProvider);
     });

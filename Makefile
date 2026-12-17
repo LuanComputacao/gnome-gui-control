@@ -16,6 +16,7 @@ pack: compile-schemas
 		extension.js \
 		commands.js \
 		themes.js \
+		liquid.js \
 		updater.js \
 		prefs.js \
 		stylesheet.css \

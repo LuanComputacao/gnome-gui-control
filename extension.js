@@ -1,13 +1,42 @@
 /* exported init, enable, disable */
 
-const {Clutter, GLib, Graphene, Meta, Shell, St} = imports.gi;
+const {Clutter, GLib, GObject, Graphene, Meta, Shell, St} = imports.gi;
 const Main = imports.ui.main;
 const ExtensionUtils = imports.misc.extensionUtils;
 const Me = ExtensionUtils.getCurrentExtension();
 const Themes = Me.imports.themes;
 const Commands = Me.imports.commands;
+const Liquid = Me.imports.liquid;
 
 const KEYBINDING_NAME = 'toggle-shortcut';
+
+const CATEGORY_ICONS = {
+    Workspaces: 'view-dual-symbolic',
+    Janelas: 'focus-windows-symbolic',
+    Monitores: 'video-display-symbolic',
+    Sistema: 'emblem-system-symbolic',
+    Tiling: 'view-grid-symbolic',
+    Tema: 'applications-graphics-symbolic',
+};
+
+// Rounded-rect alpha mask. Shell.BlurEffect has no corner radius on GNOME 42-44,
+// so the blurred glass is masked here instead of leaking square corners.
+const RoundedMaskEffect = GObject.registerClass(
+class RoundedMaskEffect extends Shell.GLSLEffect {
+    vfunc_build_pipeline() {
+        this.add_glsl_snippet(Shell.SnippetHook.FRAGMENT,
+            'uniform vec3 shape;\n', // width, height, radius in px
+            'vec2 p = cogl_tex_coord_in[0].xy * shape.xy;\n' +
+            'vec2 q = abs(p - shape.xy * 0.5) - (shape.xy * 0.5 - shape.z);\n' +
+            'float d = length(max(q, 0.0)) - shape.z;\n' +
+            'cogl_color_out *= clamp(0.5 - d, 0.0, 1.0);\n',
+            false);
+    }
+
+    setShape(width, height, radius) {
+        this.set_uniform_float(this.get_uniform_location('shape'), 3, [width, height, radius]);
+    }
+});
 
 class CommandPaletteExtension {
     constructor() {
@@ -19,8 +48,14 @@ class CommandPaletteExtension {
         this._entry = null;
         this._scroll = null;
         this._listBox = null;
-        this._countLabel = null;
+        this._selectionAnchor = null;
+        this._selection = null;
+        this._liquid = null;
         this._blurEffect = null;
+        this._glass = null;
+        this._glassClone = null;
+        this._glassTint = null;
+        this._glassMask = null;
         this._modalGrab = null;
         this._openAnimIdleId = 0;
         this._isOpen = false;
@@ -83,7 +118,6 @@ class CommandPaletteExtension {
         this._commands = Commands.loadCommands(this._settings);
         this._buildUI();
         this._applyThemeAndGlass(false);
-        this._populate('');
 
         const animate = this._animationsEnabled();
         if (animate) {
@@ -94,7 +128,10 @@ class CommandPaletteExtension {
                 this._specularRim.opacity = 0;
         }
 
-        Main.layoutManager.addTopChrome(this._backdrop);
+        // On the stage above uiGroup (not top chrome), so the glass can clone
+        // uiGroup (windows, top bar, dock) without cloning itself.
+        global.stage.add_child(this._backdrop);
+        this._populate(''); // rows only have geometry once on stage
         this._centerPanel();
 
         this._modalGrab = Main.pushModal(this._backdrop, {
@@ -182,13 +219,16 @@ class CommandPaletteExtension {
             Main.popModal(this._modalGrab);
             this._modalGrab = null;
         }
+        if (this._liquid) {
+            this._liquid.stop();
+            this._liquid = null;
+        }
         if (this._backdrop) {
             this._backdrop.remove_all_transitions();
             if (this._panel)
                 this._panel.remove_all_transitions();
             if (this._specularRim)
                 this._specularRim.remove_all_transitions();
-            Main.layoutManager.removeChrome(this._backdrop);
             this._backdrop.destroy();
             this._backdrop = null;
         }
@@ -197,8 +237,13 @@ class CommandPaletteExtension {
         this._entry = null;
         this._scroll = null;
         this._listBox = null;
-        this._countLabel = null;
+        this._selectionAnchor = null;
+        this._selection = null;
         this._blurEffect = null;
+        this._glass = null;
+        this._glassClone = null;
+        this._glassTint = null;
+        this._glassMask = null;
         this._rows = [];
         this._filtered = [];
     }
@@ -238,11 +283,39 @@ class CommandPaletteExtension {
             pivot_point: new Graphene.Point({x: 0.5, y: 0.5}),
         });
 
-        this._specularRim = new St.Widget({
+        // Glass layers, painted under the panel content and sized to the panel.
+        // The blur reads a live clone of everything behind (ACTOR mode) rather
+        // than the framebuffer (BACKGROUND mode), because only then can it be
+        // masked round.
+        const glassAnchor = new Clutter.Actor({width: 0, height: 0});
+        this._glass = new Clutter.Actor({clip_to_allocation: true});
+        // uiGroup, not window_group: a Clone scales its source to its own size,
+        // and window_group is allocated 0x0, so its clone paints nothing.
+        this._glassClone = new Clutter.Clone({source: Main.layoutManager.uiGroup});
+        this._glass.add_child(this._glassClone);
+        this._glassMask = new RoundedMaskEffect();
+        this._glass.add_effect(this._glassMask); // added before the blur, so it runs after it
+        this._glass.connect('notify::allocation', () => {
+            const radius = this._glassTint.get_theme_node().get_border_radius(St.Corner.TOPLEFT);
+            this._glassMask.setShape(this._glass.width, this._glass.height, radius);
+        });
+        this._glassTint = new St.Widget({style_class: 'cp-glass'});
+        for (const layer of [this._glass, this._glassTint]) {
+            layer.add_constraint(new Clutter.BindConstraint({
+                source: this._panel,
+                coordinate: Clutter.BindCoordinate.SIZE,
+            }));
+            glassAnchor.add_child(layer);
+        }
+        this._panel.add_child(glassAnchor);
+
+        // Specular rim: brightest at top center, fading toward the corners.
+        this._specularRim = new St.BoxLayout({
             style_class: 'cp-specular-rim',
             x_expand: true,
-            pivot_point: new Graphene.Point({x: 0.5, y: 0.5}),
         });
+        this._specularRim.add_child(new St.Widget({style_class: 'cp-rim-left', x_expand: true}));
+        this._specularRim.add_child(new St.Widget({style_class: 'cp-rim-right', x_expand: true}));
         this._panel.add_child(this._specularRim);
 
         const searchBox = new St.BoxLayout({
@@ -251,7 +324,11 @@ class CommandPaletteExtension {
         });
         this._entry = new St.Entry({
             style_class: 'cp-search-entry',
-            hint_text: 'Digite um comando, atalho ou tema (ex: workspace, janela, catppuccin)...',
+            hint_text: 'Buscar comandos, atalhos ou temas…',
+            primary_icon: new St.Icon({
+                style_class: 'cp-search-icon',
+                icon_name: 'edit-find-symbolic',
+            }),
             can_focus: true,
             x_expand: true,
         });
@@ -276,25 +353,17 @@ class CommandPaletteExtension {
             vertical: true,
             x_expand: true,
         });
+        // Zero-size anchor outside the row flow: the liquid pill lives here,
+        // is painted under the rows and scrolls/clips together with them.
+        // Fixed 0x0 so the pill's animated size never feeds back into the list
+        // width (that widened the rows a bit more on every fast keypress).
+        this._selectionAnchor = new Clutter.Actor({width: 0, height: 0});
+        this._selection = new St.Widget({style_class: 'cp-selection', visible: false});
+        this._selectionAnchor.add_child(this._selection);
+        this._listBox.add_child(this._selectionAnchor);
+
         this._scroll.add_actor(this._listBox);
         this._panel.add_child(this._scroll);
-
-        const footer = new St.BoxLayout({
-            style_class: 'cp-footer',
-            x_expand: true,
-        });
-        const hintLabel = new St.Label({
-            style_class: 'cp-footer-label',
-            text: '↑↓ Navegar   •   Enter Executar   •   Esc Fechar',
-            x_expand: true,
-        });
-        this._countLabel = new St.Label({
-            style_class: 'cp-footer-label',
-            text: '',
-        });
-        footer.add_child(hintLabel);
-        footer.add_child(this._countLabel);
-        this._panel.add_child(footer);
 
         this._backdrop.add_child(this._panel);
     }
@@ -304,12 +373,13 @@ class CommandPaletteExtension {
             return;
         const [, natW] = this._panel.get_preferred_width(-1);
         const [, natH] = this._panel.get_preferred_height(natW);
-        const w = Math.max(natW, 700);
+        const w = natW;
         const h = Math.max(natH, 500);
-        this._panel.set_position(
-            Math.floor((this._backdrop.width - w) / 2),
-            Math.floor((this._backdrop.height - h) / 2)
-        );
+        const x = Math.floor((this._backdrop.width - w) / 2);
+        const y = Math.floor((this._backdrop.height - h) / 2);
+        this._panel.set_position(x, y);
+        // Line the cloned windows up with what is really behind the panel.
+        this._glassClone.set_position(-(this._backdrop.x + x), -(this._backdrop.y + y));
     }
 
     _applyThemeAndGlass(swellOnChange) {
@@ -327,7 +397,7 @@ class CommandPaletteExtension {
         const opacityPct = this._settings.get_int('glass-opacity');
         const alpha = Math.max(0.20, Math.min(0.95, opacityPct / 100));
         const grad = Themes.glassGradient(theme, alpha);
-        this._panel.set_style(
+        this._glassTint.set_style(
             `background-gradient-direction: vertical; ` +
             `background-gradient-start: ${grad.start}; ` +
             `background-gradient-end: ${grad.end};`
@@ -339,17 +409,21 @@ class CommandPaletteExtension {
         if (enableBlur && typeof Shell.BlurEffect !== 'undefined') {
             if (!this._blurEffect) {
                 this._blurEffect = new Shell.BlurEffect({
-                    mode: Shell.BlurMode.BACKGROUND,
+                    mode: Shell.BlurMode.ACTOR,
                     brightness: 1.0,
                     sigma,
                 });
-                this._panel.add_effect(this._blurEffect);
+                this._glass.add_effect(this._blurEffect);
             } else {
                 this._blurEffect.sigma = sigma;
             }
-        } else if (this._blurEffect) {
-            this._panel.remove_effect(this._blurEffect);
-            this._blurEffect = null;
+            this._glass.show();
+        } else {
+            if (this._blurEffect) {
+                this._glass.remove_effect(this._blurEffect);
+                this._blurEffect = null;
+            }
+            this._glass.hide();
         }
 
         if (swellOnChange && this._animationsEnabled() && this._specularRim) {
@@ -363,7 +437,8 @@ class CommandPaletteExtension {
     }
 
     _populate(query) {
-        this._listBox.destroy_all_children();
+        for (const row of this._rows)
+            row.destroy();
         this._rows = [];
 
         const scored = [];
@@ -385,9 +460,10 @@ class CommandPaletteExtension {
                 pivot_point: new Graphene.Point({x: 0.5, y: 0.5}),
             });
 
-            const badge = new St.Label({
-                style_class: 'cp-badge',
-                text: cmd.category,
+            const icon = new St.Icon({
+                style_class: 'cp-icon',
+                icon_name: CATEGORY_ICONS[cmd.category] || 'view-grid-symbolic',
+                fallback_icon_name: 'view-grid-symbolic',
                 y_align: Clutter.ActorAlign.CENTER,
             });
             const title = new St.Label({
@@ -397,12 +473,12 @@ class CommandPaletteExtension {
                 y_align: Clutter.ActorAlign.CENTER,
             });
 
-            row.add_child(badge);
+            row.add_child(icon);
             row.add_child(title);
 
             if (cmd.keys && cmd.keys.length > 0) {
                 const keysBox = new St.BoxLayout({
-                    style: 'spacing: 4px;',
+                    style: 'spacing: 6px;',
                     y_align: Clutter.ActorAlign.CENTER,
                 });
                 for (const keyLabel of cmd.keys) {
@@ -425,37 +501,93 @@ class CommandPaletteExtension {
             this._rows.push(row);
         }
 
-        const total = this._filtered.length;
-        this._countLabel.set_text(total === 1 ? '1 comando' : `${total} comandos`);
-        this._selectIndex(0, false);
+        this._selectIndex(0, true);
     }
 
-    _selectIndex(index, animatePulse = true) {
-        if (this._rows.length === 0) {
-            this._selectedIndex = -1;
+    _selectIndex(index, animate = true) {
+        const total = this._rows.length;
+        this._selectedIndex = total ? ((index % total) + total) % total : -1;
+
+        if (total) {
+            const vadj = this._scroll.get_vscroll_bar().get_adjustment();
+            const box = this._rows[this._selectedIndex].get_allocation_box();
+            const page = vadj.page_size;
+            if (box.y1 < vadj.value)
+                vadj.value = this._selectedIndex === 0 ? 0 : box.y1;
+            else if (box.y2 > vadj.value + page)
+                vadj.value = box.y2 - page;
+        }
+
+        this._moveSelection(animate);
+    }
+
+    _markSelectedRow() {
+        this._rows.forEach((row, i) => {
+            if (i === this._selectedIndex)
+                row.add_style_class_name('cp-row-selected');
+            else
+                row.remove_style_class_name('cp-row-selected');
+        });
+    }
+
+    // Liquid Glass hop between rows (geometry in liquid.js).
+    _moveSelection(animate) {
+        const sel = this._selection;
+        if (!sel)
+            return;
+        if (this._liquid) {
+            this._liquid.stop();
+            this._liquid = null;
+        }
+
+        const row = this._rows[this._selectedIndex];
+        if (!row) {
+            sel.hide();
             return;
         }
-        const total = this._rows.length;
-        const nextIdx = ((index % total) + total) % total;
-        const changed = nextIdx !== this._selectedIndex;
-        this._selectedIndex = nextIdx;
 
-        for (let i = 0; i < total; i++) {
-            if (i === this._selectedIndex)
-                this._rows[i].add_style_class_name('cp-row-selected');
-            else
-                this._rows[i].remove_style_class_name('cp-row-selected');
+        // get_allocation_box() forces a relayout, so freshly built rows have real geometry.
+        const box = row.get_allocation_box();
+        const origin = this._selectionAnchor.get_allocation_box();
+        const toX = box.x1 - origin.x1;
+        const toW = box.x2 - box.x1;
+        const toTop = box.y1 - origin.y1;
+        const toH = box.y2 - box.y1;
+        const from = {top: sel.y, height: sel.height};
+
+        const settle = () => {
+            sel.set_position(toX, toTop);
+            sel.set_size(toW, toH);
+            this._markSelectedRow();
+        };
+
+        if (!animate || !sel.visible || !this._animationsEnabled() || toH <= 0 ||
+            (from.top === toTop && from.height === toH)) {
+            settle();
+            sel.show();
+            return;
         }
 
-        const target = this._rows[this._selectedIndex];
-
-        const vadj = this._scroll.get_vscroll_bar().get_adjustment();
-        const box = target.get_allocation_box();
-        const page = vadj.page_size;
-        if (box.y1 < vadj.value)
-            vadj.value = box.y1;
-        else if (box.y2 > vadj.value + page)
-            vadj.value = box.y2 - page;
+        const to = {top: toTop, height: toH};
+        let marked = false;
+        const tl = new Clutter.Timeline({actor: sel, duration: Liquid.LIQUID_MS});
+        tl.connect('new-frame', () => {
+            const f = Liquid.liquidFrame(tl.get_progress(), from, to);
+            const w = toW * f.widthScale;
+            sel.set_position(toX + (toW - w) / 2, f.top);
+            sel.set_size(w, f.height);
+            // Swap text colors once the liquid has flowed halfway into the target.
+            if (!marked && f.lead >= 0.5) {
+                marked = true;
+                this._markSelectedRow();
+            }
+        });
+        tl.connect('completed', () => {
+            this._liquid = null;
+            settle();
+        });
+        this._liquid = tl;
+        tl.start();
     }
 
     _activateSelected() {
