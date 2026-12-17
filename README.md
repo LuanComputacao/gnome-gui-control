@@ -23,7 +23,7 @@ O **GNOME GUI Control** traz uma **Command Palette centralizada** (`Super + Shif
 
 ## Recursos principais
 
-- **Estética Apple Liquid Glass:** painel squircle translúcido com borda especular iluminada, barra de busca em cápsula, desfoque gaussiano ao vivo (`Shell.BlurEffect`) e animações fluidas sem flicker.
+- **Estética Apple Liquid Glass:** painel translúcido com brilho especular na borda, barra de busca em cápsula, desfoque gaussiano ao vivo (`Shell.BlurEffect`) recortado nos cantos arredondados e seleção líquida: ao trocar de item, a pílula estica até o próximo e balança ao assentar, como no iOS.
 - **Execução nativa (X11 e Wayland):** controla workspaces, janelas e monitores diretamente pelas APIs do Mutter/GNOME Shell (sem depender de `xdotool`).
 - **Leitura dinâmica de atalhos:** lê os atalhos reais configurados no `GSettings` da sua sessão (incluindo atalhos do Pop Shell, quando instalado).
 - **6 temas Catppuccin (3 claros + 3 escuros):** alterne ao vivo pela própria paleta ou pela janela de preferências.
@@ -50,7 +50,7 @@ Baseados na [paleta oficial Catppuccin](https://catppuccin.com/palette/):
 
 ## Preferências com Pré-visualização ao Vivo
 
-A janela de configurações (`gnome-extensions prefs gnome-gui-control@luancomputacao`) inclui um **Live Preview** para testar tema, opacidade do vidro, intensidade do blur, animações e atalho global em tempo real:
+A janela de configurações (`gnome-extensions prefs gnome-gui-control@luancomputacao`) inclui uma **pré-visualização ao vivo** que acompanha o tema e a opacidade do vidro em tempo real. O botão **Testar animação** mostra a transição líquida da seleção:
 
 ![Preferências com Live Preview](docs/images/preferences-preview.png)
 
