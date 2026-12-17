@@ -191,23 +191,17 @@ function _buildPreviewCss(theme, opacityPct) {
 function buildPrefsWidget() {
     const settings = ExtensionUtils.getSettings();
 
-    const scrolled = new Gtk.ScrolledWindow({
-        hscrollbar_policy: Gtk.PolicyType.NEVER,
-        vscrollbar_policy: Gtk.PolicyType.AUTOMATIC,
-        min_content_width: 640,
-        min_content_height: 620,
-    });
-
+    // No ScrolledWindow here: GNOME wraps this widget in an Adw.PreferencesPage,
+    // which already scrolls; a nested one stays short and scrolls on its own.
     const root = new Gtk.Box({
         orientation: Gtk.Orientation.VERTICAL,
         spacing: 16,
+        width_request: 640,
         margin_top: 20,
         margin_bottom: 24,
         margin_start: 24,
         margin_end: 24,
     });
-    scrolled.set_child(root);
-
     const header = new Gtk.Label({
         label: 'GNOME GUI Control — Liquid Glass & Catppuccin',
         halign: Gtk.Align.START,
@@ -376,7 +370,7 @@ function buildPrefsWidget() {
     }
 
     const changedSignal = settings.connect('changed', () => updatePreview());
-    scrolled.connect('destroy', () => {
+    root.connect('destroy', () => {
         settings.disconnect(changedSignal);
         if (display)
             Gtk.StyleContext.remove_provider_for_display(display, cssProvider);
@@ -502,5 +496,5 @@ function buildPrefsWidget() {
         repoBox
     );
 
-    return scrolled;
+    return root;
 }
