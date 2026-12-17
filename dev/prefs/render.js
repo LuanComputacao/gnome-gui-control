@@ -55,6 +55,12 @@ app.connect('activate', () => {
         if (a)
             print(`página: altura ${a.get_page_size()}, conteúdo ${a.get_upper()}, rola=${a.get_upper() > a.get_page_size() + 1}`);
         print(nested ? `AVISO: ${nested} rolagem(ns) aninhada(s) dentro do widget` : 'sem rolagem aninhada');
+        let sw = false;
+        walk(widget, w => {
+            if (w instanceof Gtk.Label && w.get_label() === 'Aplicar tema ao sistema')
+                sw = true;
+        });
+        print(`opção "Aplicar tema ao sistema": ${sw ? 'visível' : 'ausente'}`);
         shot('');
         if (!hop) {
             app.quit();

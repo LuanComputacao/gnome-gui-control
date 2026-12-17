@@ -9,6 +9,8 @@ const Commands = Me.imports.commands;
 const Liquid = Me.imports.liquid;
 
 const KEYBINDING_NAME = 'toggle-shortcut';
+const GLASS_UUID = 'glass-theme@luancomputacao';
+const GLASS_SCHEMA = 'org.gnome.shell.extensions.glass-theme';
 
 const CATEGORY_ICONS = {
     Workspaces: 'view-dual-symbolic',
@@ -77,6 +79,8 @@ class CommandPaletteExtension {
             Shell.ActionMode.NORMAL | Shell.ActionMode.OVERVIEW,
             () => this.toggle()
         );
+
+        this._syncSystemTheme();
 
         for (const key of ['theme', 'enable-blur', 'blur-sigma', 'glass-opacity', 'enable-animations']) {
             const id = this._settings.connect(`changed::${key}`, () => {
@@ -387,11 +391,19 @@ class CommandPaletteExtension {
     _syncSystemTheme() {
         if (!this._settings.get_boolean('apply-to-system'))
             return;
-        const source = Gio.SettingsSchemaSource.get_default();
-        if (!source.lookup('org.gnome.shell.extensions.glass-theme', true))
+        // Extension schemas are not in the default source: read the one in the extension folder.
+        const dir = Main.extensionManager.lookup(GLASS_UUID)?.dir.get_child('schemas');
+        if (!dir || !dir.query_exists(null))
             return;
-        new Gio.Settings({schema_id: 'org.gnome.shell.extensions.glass-theme'})
-            .set_string('variant', this._settings.get_string('theme'));
+        const source = Gio.SettingsSchemaSource.new_from_directory(
+            dir.get_path(), Gio.SettingsSchemaSource.get_default(), false);
+        const schema = source.lookup(GLASS_SCHEMA, false);
+        if (!schema)
+            return;
+        const glass = new Gio.Settings({settings_schema: schema});
+        const theme = this._settings.get_string('theme');
+        if (glass.get_string('variant') !== theme)
+            glass.set_string('variant', theme);
     }
 
     _applyThemeAndGlass(swellOnChange) {

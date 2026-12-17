@@ -9,6 +9,15 @@ const Liquid = Me.imports.liquid;
 function init() {
 }
 
+// Extension schemas are not in the default source: look in the extension folders.
+function _glassSchemaInstalled() {
+    const uuid = 'glass-theme@luancomputacao';
+    const dirs = [GLib.get_user_data_dir(), '/usr/share'].map(d => GLib.build_filenamev([d, 'gnome-shell', 'extensions', uuid, 'schemas']));
+    return dirs.some(dir => GLib.file_test(dir, GLib.FileTest.IS_DIR) &&
+        Gio.SettingsSchemaSource.new_from_directory(dir, Gio.SettingsSchemaSource.get_default(), false)
+            .lookup('org.gnome.shell.extensions.glass-theme', false));
+}
+
 function _addRow(listBox, title, subtitle, controlWidget) {
     const row = new Gtk.ListBoxRow({activatable: false, selectable: false});
     const hbox = new Gtk.Box({
@@ -476,7 +485,7 @@ function buildPrefsWidget() {
     );
 
     // Apply theme to the Glass system theme (only when its schema is installed)
-    if (Gio.SettingsSchemaSource.get_default().lookup('org.gnome.shell.extensions.glass-theme', true)) {
+    if (_glassSchemaInstalled()) {
         const sysSwitch = new Gtk.Switch();
         settings.bind('apply-to-system', sysSwitch, 'active', Gio.SettingsBindFlags.DEFAULT);
         _addRow(

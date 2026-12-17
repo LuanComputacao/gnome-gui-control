@@ -22,10 +22,21 @@ grep -q '_testHarness();' "$EXT/extension.js" || { echo "não achei '_extension.
 cat "$HARNESS" >> "$EXT/extension.js"
 rm -f "$WORK"/shots/*.png
 
+# GGC_GLASS=1: instala também a glass-theme no layout real (sem GSETTINGS_SCHEMA_DIR) e
+# isola o dconf e o estado em $WORK, para o harness poder gravar chaves sem tocar no real.
+GLASS=${GGC_GLASS_DIR:-$REPO/../glass-theme}/extension
+if [ "${GGC_GLASS:-}" = 1 ]; then
+    GEXT=$WORK/share/gnome-shell/extensions/glass-theme@luancomputacao
+    rm -rf "$GEXT" "$WORK/cfg" "$WORK/state"; mkdir -p "$GEXT" "$WORK/cfg" "$WORK/state"
+    cp -r "$GLASS"/. "$GEXT/" && glib-compile-schemas "$GEXT/schemas/" || exit 1
+    export XDG_CONFIG_HOME=$WORK/cfg XDG_STATE_HOME=$WORK/state
+    BOOT="gsettings set org.gnome.shell enabled-extensions \"['$UUID', 'glass-theme@luancomputacao']\"; exec"
+fi
+
 # 2. Shell aninhado (XDG_DATA_HOME faz ele carregar a cópia de teste).
 LOG=$WORK/shell.log
 XDG_DATA_HOME=$WORK/share MUTTER_DEBUG_DUMMY_MODE_SPECS=$SIZE GGC_WORK=$WORK \
-    dbus-run-session -- gnome-shell --nested --wayland > "$LOG" 2>&1 &
+    dbus-run-session -- bash -c "${BOOT:-exec} gnome-shell --nested --wayland" > "$LOG" 2>&1 &
 SPID=$!
 trap 'pkill -P $SPID 2>/dev/null; kill $SPID 2>/dev/null' EXIT
 

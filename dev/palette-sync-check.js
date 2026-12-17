@@ -4,14 +4,18 @@ imports.searchPath.unshift('.');
 const {Gio, GLib} = imports.gi;
 const Themes = imports.themes;
 
-const file = Gio.File.new_for_path('../glass-theme/palettes.json');
+const file = Gio.File.new_for_path((GLib.getenv('GGC_GLASS_DIR') || '../glass-theme') + '/palettes.json');
 if (!file.query_exists(null)) {
     print('glass-theme ausente, pulando');
     imports.system.exit(0);
 }
 const palettes = JSON.parse(new TextDecoder().decode(file.load_contents(null)[1]));
-const list = Array.isArray(palettes) ? palettes : (palettes.variants || palettes);
-const byId = Array.isArray(list) ? Object.fromEntries(list.map(p => [p.id, p])) : list;
+// Formato esperado: {"variants": [{"id": ..., "mode": ..., ...}]}; qualquer outro falha.
+if (!palettes || !Array.isArray(palettes.variants)) {
+    print('palettes.json fora do formato esperado ({"variants": [...]})');
+    imports.system.exit(1);
+}
+const byId = Object.fromEntries(palettes.variants.map(p => [p.id, p]));
 const fields = ['mode', 'base', 'mantle', 'crust', 'text', 'subtext', 'accent', 'onAccent'];
 const diffs = [];
 for (const t of Themes.THEMES) {
