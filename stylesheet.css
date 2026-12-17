@@ -396,3 +396,79 @@
     color: #f5f5f7;
     border: 1px solid rgba(255, 255, 255, 0.08);
 }
+
+/* ==========================================================================
+   9. macOS Claro Grafite (Light · Graphite #6e6e73)
+   ========================================================================== */
+.cp-theme-macos-graphite-light .cp-glass {
+    border: 1px solid rgba(255, 255, 255, 0.85);
+}
+.cp-theme-macos-graphite-light .cp-search-box {
+    border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+}
+.cp-theme-macos-graphite-light .cp-search-entry {
+    background-color: rgba(255, 255, 255, 0.55);
+    color: #1d1d1f;
+    border: 1px solid rgba(255, 255, 255, 0.75);
+    caret-color: #6e6e73;
+}
+.cp-theme-macos-graphite-light .cp-search-entry:focus {
+    background-color: rgba(255, 255, 255, 0.70);
+    border-color: rgba(110, 110, 115, 0.75);
+}
+.cp-theme-macos-graphite-light .cp-selection {
+    background-gradient-direction: vertical;
+    background-gradient-start: rgba(139, 139, 143, 0.96);
+    background-gradient-end: rgba(110, 110, 115, 0.88);
+}
+.cp-theme-macos-graphite-light .cp-title,
+.cp-theme-macos-graphite-light .cp-icon {
+    color: #1d1d1f;
+}
+.cp-theme-macos-graphite-light .cp-row-selected .cp-title,
+.cp-theme-macos-graphite-light .cp-row-selected .cp-icon {
+    color: #ffffff;
+}
+.cp-theme-macos-graphite-light .cp-keycap {
+    background-color: rgba(255, 255, 255, 0.62);
+    color: #1d1d1f;
+    border: 1px solid rgba(0, 0, 0, 0.12);
+}
+
+/* ==========================================================================
+   10. macOS Escuro Grafite (Dark · Graphite #636366)
+   ========================================================================== */
+.cp-theme-macos-graphite-dark .cp-glass {
+    border: 1px solid rgba(255, 255, 255, 0.18);
+}
+.cp-theme-macos-graphite-dark .cp-search-box {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+}
+.cp-theme-macos-graphite-dark .cp-search-entry {
+    background-color: rgba(0, 0, 0, 0.25);
+    color: #f5f5f7;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    caret-color: #f5f5f7;
+}
+.cp-theme-macos-graphite-dark .cp-search-entry:focus {
+    background-color: rgba(0, 0, 0, 0.32);
+    border-color: rgba(255, 255, 255, 0.26);
+}
+.cp-theme-macos-graphite-dark .cp-selection {
+    background-gradient-direction: vertical;
+    background-gradient-start: rgba(130, 130, 133, 0.96);
+    background-gradient-end: rgba(99, 99, 102, 0.86);
+}
+.cp-theme-macos-graphite-dark .cp-title,
+.cp-theme-macos-graphite-dark .cp-icon {
+    color: #f5f5f7;
+}
+.cp-theme-macos-graphite-dark .cp-row-selected .cp-title,
+.cp-theme-macos-graphite-dark .cp-row-selected .cp-icon {
+    color: #ffffff;
+}
+.cp-theme-macos-graphite-dark .cp-keycap {
+    background-color: rgba(0, 0, 0, 0.80);
+    color: #f5f5f7;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}

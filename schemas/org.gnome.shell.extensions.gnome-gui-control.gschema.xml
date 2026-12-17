@@ -17,8 +17,15 @@
         <choice value="mocha"/>
         <choice value="macos-light"/>
         <choice value="macos-dark"/>
+        <choice value="macos-graphite-light"/>
+        <choice value="macos-graphite-dark"/>
       </choices>
-      <summary>Theme: Catppuccin (3 light, 3 dark) or macOS (light, dark)</summary>
+      <summary>Theme: Catppuccin (3 light, 3 dark) or macOS (light, dark, graphite light, graphite dark)</summary>
+    </key>
+
+    <key name="apply-to-system" type="b">
+      <default>false</default>
+      <summary>Also apply the palette theme to the Glass system theme (when installed)</summary>
     </key>
 
     <key name="enable-blur" type="b">

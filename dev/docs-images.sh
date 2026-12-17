@@ -40,12 +40,13 @@ montage -font Ubuntu-Bold -pointsize 30 -fill '#4c4f69' -background none \
     -tile 3x2 -geometry 410x216+14+20 grid.png
 convert "$WORK/bg-light.png" grid.png -gravity center -composite "$OUT/themes-catppuccin.png"
 
-# Grade macOS 2x1.
-for id in macos-light macos-dark; do tile $id; done
+# Grade macOS 2x2.
+for id in macos-light macos-dark macos-graphite-light macos-graphite-dark; do tile $id; done
 montage -font Ubuntu-Bold -pointsize 30 -fill '#1d1d1f' -background none \
     -label 'macOS Claro' tile-macos-light.png -label 'macOS Escuro' tile-macos-dark.png \
-    -tile 2x1 -geometry 600x316+24+20 grid-macos.png
-convert "$WORK/bg-light.png" -resize 1344x520! grid-macos.png -gravity center -composite "$OUT/themes-macos.png"
+    -label 'Grafite Claro' tile-macos-graphite-light.png -label 'Grafite Escuro' tile-macos-graphite-dark.png \
+    -tile 2x2 -geometry 600x316+24+20 grid-macos.png
+convert "$WORK/bg-light.png" -resize 1344x1000! grid-macos.png -gravity center -composite "$OUT/themes-macos.png"
 
 # Preferências: cantos arredondados + sombra, sobre o fundo escuro.
 convert prefs.png -resize x700 prefs-scaled.png

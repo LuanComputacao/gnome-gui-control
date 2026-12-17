@@ -100,6 +100,31 @@ var THEMES = [
         accent: '#0a84ff',
         onAccent: '#ffffff',
     },
+    // macOS Graphite accent (gray) variants.
+    {
+        id: 'macos-graphite-light',
+        label: 'macOS Claro (Grafite)',
+        mode: 'light',
+        base: '#f2f2f7',
+        mantle: '#e5e5ea',
+        crust: '#d1d1d6',
+        text: '#1d1d1f',
+        subtext: '#6e6e73',
+        accent: '#6e6e73',
+        onAccent: '#ffffff',
+    },
+    {
+        id: 'macos-graphite-dark',
+        label: 'macOS Escuro (Grafite)',
+        mode: 'dark',
+        base: '#2c2c2e',
+        mantle: '#1c1c1e',
+        crust: '#000000',
+        text: '#f5f5f7',
+        subtext: '#98989d',
+        accent: '#636366',
+        onAccent: '#ffffff',
+    },
 ];
 
 var THEME_MAP = {};
