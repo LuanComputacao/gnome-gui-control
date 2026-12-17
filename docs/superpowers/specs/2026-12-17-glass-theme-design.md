@@ -85,7 +85,7 @@ O que sai do WhiteSur:
 | `macos-graphite-light` | `Glass-Graphite-Light` | `#f2f2f7` | `#e5e5ea` | `#d1d1d6` | `#1d1d1f` | `#6e6e73` | `#6e6e73` | `#ffffff` |
 | `macos-graphite-dark` | `Glass-Graphite-Dark` | `#2c2c2e` | `#1c1c1e` | `#000000` | `#f5f5f7` | `#98989d` | `#636366` | `#ffffff` |
 
-Nomes das pastas das outras variantes: `Glass-Latte`, `Glass-Latte-Mauve`, `Glass-Latte-Rose`, `Glass-Frappe`, `Glass-Macchiato`, `Glass-Mocha`, `Glass-macOS-Light` e `Glass-macOS-Dark`.
+Nomes das pastas das outras variantes: `Glass-Latte`, `Glass-Latte-Mauve`, `Glass-Latte-Rose`, `Glass-Frappe-Dark`, `Glass-Macchiato-Dark`, `Glass-Mocha-Dark`, `Glass-macOS-Light` e `Glass-macOS-Dark`.
 
 **Contraste garantido no build.** Contraste medido nas paletas atuais (WCAG):
 
@@ -150,12 +150,13 @@ Regras:
 - **`install` repetido não refaz o backup**, para preservar o estado original. Ele atualiza o tema, o comando, a paleta e a extensão (upgrade): copia para uma pasta ao lado e troca, o que funciona com os symlinks do `dist/`.
 - **`uninstall`** restaura as configurações, os arquivos movidos e o Flatpak, e remove só o que está na lista do que criamos. Por fim apaga o manifesto.
   - **Extensão ativa:** antes de apagar os arquivos, se o Shell estiver no barramento, chama `org.gnome.Shell.Extensions.DisableExtension` e espera; tira o UUID de `enabled-extensions` e `disabled-extensions` (mesmo que já estivesse lá antes do `install`, porque apagamos a extensão; a chave volta a "sem valor" se era o único item e não havia valor antes) e roda `dconf reset -f /org/gnome/shell/extensions/glass-theme/`. Sem o Shell no barramento, só o dconf. Se a pasta da extensão já existia antes e não é nossa, nada disso é feito.
-  - **Flatpak:** se o `overrides/global` é idêntico ao que escrevemos, volta o backup exato. Se o usuário mexeu depois (por exemplo no Flatseal), o `uninstall` tira só o que acrescentamos (`~/.themes:ro`, `xdg-config/gtk-4.0:ro`, o `GTK_THEME` Glass-*, que volta ao valor anterior) e preserva o resto.
+  - **Flatpak:** se o `overrides/global` é idêntico ao que escrevemos, volta o backup exato. Se o usuário mexeu depois (por exemplo no Flatseal), o `uninstall` tira só o que acrescentamos (`~/.themes:ro`, `xdg-config/gtk-4.0:ro`, o `GTK_THEME` Glass-*, que volta ao valor anterior) e preserva o resto. O `apply` marca `edited` no manifesto quando o arquivo já difere do último hash gravado (ou, no 1º `apply`, do backup): um `apply` posterior, como o da sync da paleta, não "limpa" a edição. Manifesto de um CLI antigo, sem hash, mas já aplicado, conta como editado e a lista do que acrescentamos sai do backup. Limite: se o usuário acrescentar, depois do `apply`, uma entrada igual à nossa, o `uninstall` a remove; o caminho cirúrgico regrava o arquivo e descarta comentários e CRLF.
+  - **Sobras de troca interrompida** (`.<nome>.glass-old`/`.glass-new`): o próximo `install` e o `uninstall` as apagam.
   - Só diz "estado anterior restaurado" se tudo foi restaurado; backup que sumiu vira aviso e saída 5.
 - **Se algo falhar no meio**, o manifesto continua lá e o `uninstall` pode ser repetido.
 - **Manifesto corrompido:** `status`, `apply`, `install` e `uninstall` dizem o caminho e sugerem `glass-theme uninstall --force`, que reconstrói o que dá a partir do `manifest.orig.json` (dconf e Flatpak originais) e da pasta de backup. Limite: pastas vazias que criamos podem sobrar.
-- **Trava:** `install`, `apply` e `uninstall` pegam um `flock` na pasta de estado; dois comandos não gravam o manifesto ao mesmo tempo.
-- **Saídas:** 0 ok, 1 uso ou erro inesperado (uma linha; `GLASS_THEME_DEBUG=1` mostra o traceback), 2 dependência faltando, 3 variante não instalada ou desconhecida, 4 tema não instalado, 5 desinstalado com restauração parcial. Tudo também no `--help`.
+- **Trava:** `install`, `apply` e `uninstall` pegam um `flock` na pasta de estado; dois comandos não gravam o manifesto ao mesmo tempo. Quem espera a trava tenta por até 120 s e depois sai com 6 (`GLASS_THEME_LOCK_TIMEOUT=<s>` muda o prazo, para testes). Cada `dconf` e `gsettings` tem prazo de 60 s (`GLASS_THEME_CMD_TIMEOUT`), para o CLI nunca travar para sempre.
+- **Saídas:** 0 ok, 1 uso ou erro inesperado (uma linha; `GLASS_THEME_DEBUG=1` mostra o traceback), 2 dependência faltando, 3 variante não instalada ou desconhecida, 4 tema não instalado, 5 desinstalado com restauração parcial, 6 ocupado (a trava não liberou no prazo). Tudo também no `--help`.
 
 ### 5.2 `apply <id>`
 
@@ -167,7 +168,7 @@ Regras:
 | Botões | `button-layout` = `close,minimize,maximize:appmenu` | Ao vivo |
 | Flatpak | `flatpak override --user`: leitura de `~/.themes` e `xdg-config/gtk-4.0`, mais `GTK_THEME=<dir>`. Pulado se o Flatpak não estiver instalado | Ao reabrir o app |
 
-Com o `pop-cosmic` presente, o `apply` só grava `clock-alignment` = `RIGHT` se `clock-right` da extensão não for `false`.
+Com o `pop-cosmic` presente, o `apply` só grava `clock-alignment` = `RIGHT` **na primeira vez** (marca `clock_written` no manifesto) e só se `clock-right` da extensão não for `false`. Os applies seguintes não desfazem o que o usuário escolheu nas Configurações do Pop.
 
 O `apply` grava a variante aplicada no manifesto (`status` a mostra) e falha com mensagem clara se a variante não estiver instalada.
 
@@ -215,7 +216,7 @@ Se um passo do `enable()` lançar, a extensão desfaz o que já fez (inclusive d
   - nas preferências (outro processo), em `GLib.get_user_data_dir()/gnome-shell/extensions/<uuid>/schemas` e `/usr/share/gnome-shell/extensions/<uuid>/schemas`.
 
   A opção só aparece se o schema for achado.
-- **Com a opção ligada,** trocar o tema na paleta escreve a `variant` da glass-theme com o mesmo id. O mesmo vale no `enable()`, se a `variant` divergir do tema da paleta.
+- **Com a opção ligada,** trocar o tema na paleta escreve a `variant` da glass-theme com o mesmo id. Ligar a opção também sincroniza. O `enable()` não sincroniza: no desbloqueio, isso desfaria um `glass-theme apply` feito no terminal, conforme a ordem das extensões.
 - **Coerência das cores:** um teste em `dev/` compara `themes.js` com `../glass-theme/palettes.json` quando o projeto estiver ao lado, e falha se as cores divergirem ou se o arquivo não tiver o formato `{"variants": [...]}`. O teste de integração é `GGC_GLASS=1 dev/nested.sh dev/harness/sync.js` (as duas extensões no layout real, dconf isolado, sem `GSETTINGS_SCHEMA_DIR`) mais `dev/prefs.sh` (o switch aparece).
 
 ## 8. Testes
