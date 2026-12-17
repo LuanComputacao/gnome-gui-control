@@ -99,7 +99,7 @@ Nomes das pastas das outras variantes: `Glass-Latte`, `Glass-Latte-Mauve`, `Glas
 
 Regra:
 - O build **não** altera `accent`, que continua igual em ícones, bordas e foco.
-- Ele **deriva** `selected_bg` (fundo da seleção com texto `onAccent`) e `dim_fg` (texto secundário). Cada um é escurecido ou clareado em passos pequenos até chegar a **4,5:1**.
+- Ele **deriva** `selected_bg` (fundo da seleção com texto `onAccent`, usado também como `accent_bg_color` do libadwaita e como `$primary_color`), `dim_fg` (texto secundário, contra a base e o mantle) e `link` (accent como cor de texto: links e `accent_color` do libadwaita, contra a base e o mantle). Cada um é escurecido ou clareado em passos pequenos até chegar a **4,5:1**. O `accent` em si nunca muda. O texto dim do GTK usa `color: dim_fg`, nunca `opacity`.
 - Resultado: o azul do macOS fica um pouco mais escuro só no fundo da seleção, e o texto secundário do Latte, um pouco mais forte.
 - A paleta (extensão) não muda. O texto dela sobre a pílula é de 18 px.
 
@@ -125,6 +125,7 @@ glass-theme install            build (se preciso) + copia dist/ para ~/.themes +
 glass-theme apply <id>         aplica a variante no sistema
 glass-theme status             variante aplicada, estado do backup, o que está instalado
 glass-theme uninstall          restaura o estado anterior e remove só o que é nosso
+glass-theme uninstall --force  com o manifesto corrompido: restaura o que os backups permitirem
 ```
 
 Princípios:
@@ -140,14 +141,21 @@ No primeiro `install`, antes de qualquer mudança, ele grava `~/.local/state/gla
   - `org.gnome.desktop.wm.preferences button-layout`.
 
   Para cada chave, o manifesto guarda **se havia valor do usuário** (`dconf read`): o `uninstall` repõe o valor ou faz `gsettings reset`, deixando o dconf como estava.
-- **Arquivos:** o que já existia em `~/.config/gtk-4.0/` (`gtk.css` e `gtk-dark.css`) é **movido** para `~/.local/state/glass-theme/backup/`, nunca apagado.
-- **Flatpak:** o conteúdo anterior de `~/.local/share/flatpak/overrides/global`, ou a anotação de que ele não existia.
+- **Arquivos:** o `~/.config/gtk-4.0/gtk.css` que já existia é **movido** para `~/.local/state/glass-theme/backup/`, nunca apagado; se for um link simbólico (GNU stow), o próprio link é movido e volta como link. O CLI não toca no `gtk-dark.css` (suposto: o GTK4 só carrega o `gtk.css` do usuário para o tema; o CLI é a fonte da verdade). O mesmo backup vale para um `Glass-*`, `~/.local/bin/glass-theme`, `palettes.json` ou pasta da extensão que já existissem antes e **não** foram instalados por nós.
+- **Flatpak:** o conteúdo anterior de `~/.local/share/flatpak/overrides/global`, ou a anotação de que ele não existia. O `apply` guarda também o hash do que escreveu, o que acrescentou ao `filesystems` e o `GTK_THEME` anterior.
+- **Extensão:** o valor original de `enabled-extensions` e `disabled-extensions`, e uma cópia imutável do manifesto (`manifest.orig.json`).
 - **O que criamos:** a lista de arquivos e pastas (`~/.themes/Glass-*`, `~/.local/bin/glass-theme`, o `gtk.css` nosso).
 
 Regras:
-- **`install` repetido não refaz o backup**, para preservar o estado original. Ele só atualiza os arquivos do tema.
+- **`install` repetido não refaz o backup**, para preservar o estado original. Ele atualiza o tema, o comando, a paleta e a extensão (upgrade): copia para uma pasta ao lado e troca, o que funciona com os symlinks do `dist/`.
 - **`uninstall`** restaura as configurações, os arquivos movidos e o Flatpak, e remove só o que está na lista do que criamos. Por fim apaga o manifesto.
+  - **Extensão ativa:** antes de apagar os arquivos, se o Shell estiver no barramento, chama `org.gnome.Shell.Extensions.DisableExtension` e espera; tira o UUID de `enabled-extensions` e `disabled-extensions` (mesmo que já estivesse lá antes do `install`, porque apagamos a extensão; a chave volta a "sem valor" se era o único item e não havia valor antes) e roda `dconf reset -f /org/gnome/shell/extensions/glass-theme/`. Sem o Shell no barramento, só o dconf. Se a pasta da extensão já existia antes e não é nossa, nada disso é feito.
+  - **Flatpak:** se o `overrides/global` é idêntico ao que escrevemos, volta o backup exato. Se o usuário mexeu depois (por exemplo no Flatseal), o `uninstall` tira só o que acrescentamos (`~/.themes:ro`, `xdg-config/gtk-4.0:ro`, o `GTK_THEME` Glass-*, que volta ao valor anterior) e preserva o resto.
+  - Só diz "estado anterior restaurado" se tudo foi restaurado; backup que sumiu vira aviso e saída 5.
 - **Se algo falhar no meio**, o manifesto continua lá e o `uninstall` pode ser repetido.
+- **Manifesto corrompido:** `status`, `apply`, `install` e `uninstall` dizem o caminho e sugerem `glass-theme uninstall --force`, que reconstrói o que dá a partir do `manifest.orig.json` (dconf e Flatpak originais) e da pasta de backup. Limite: pastas vazias que criamos podem sobrar.
+- **Trava:** `install`, `apply` e `uninstall` pegam um `flock` na pasta de estado; dois comandos não gravam o manifesto ao mesmo tempo.
+- **Saídas:** 0 ok, 1 uso ou erro inesperado (uma linha; `GLASS_THEME_DEBUG=1` mostra o traceback), 2 dependência faltando, 3 variante não instalada ou desconhecida, 4 tema não instalado, 5 desinstalado com restauração parcial. Tudo também no `--help`.
 
 ### 5.2 `apply <id>`
 
@@ -159,6 +167,8 @@ Regras:
 | Botões | `button-layout` = `close,minimize,maximize:appmenu` | Ao vivo |
 | Flatpak | `flatpak override --user`: leitura de `~/.themes` e `xdg-config/gtk-4.0`, mais `GTK_THEME=<dir>`. Pulado se o Flatpak não estiver instalado | Ao reabrir o app |
 
+Com o `pop-cosmic` presente, o `apply` só grava `clock-alignment` = `RIGHT` se `clock-right` da extensão não for `false`.
+
 O `apply` grava a variante aplicada no manifesto (`status` a mostra) e falha com mensagem clara se a variante não estiver instalada.
 
 **Limite documentado:** VS Code, Chrome e outros apps Electron desenham os próprios botões. O README ensina a ligar a barra nativa em cada um (VS Code: `window.titleBarStyle: native`; Chrome: tema GTK nas configurações). O comando não altera a configuração desses apps.
@@ -169,29 +179,32 @@ Configurações (`org.gnome.shell.extensions.glass-theme`):
 - `variant`: os 10 ids; padrão `macos-dark`;
 - `round-windows`: bool, padrão `true` (fase 5);
 - `corner-radius`: int, padrão 12;
-- `clock-right`: bool, padrão `true`;
+- `clock-right`: bool, padrão `true` (as preferências o desativam com o pop-cosmic instalado: no Pop vale o alinhamento do relógio do próprio Pop);
 - `panel-blur`: bool, padrão `true`.
 
 **`enable()`:**
 1. Verifica se a variante está instalada em `~/.themes/<dir>`. Se não estiver, mostra uma notificação com o comando de instalação e para.
 2. Guarda a folha de estilo atual e carrega `gnome-shell/<42|44>/gnome-shell.css` com `Main.setThemeStylesheet` + `Main.loadTheme`. A versão sai de `Config.PACKAGE_VERSION`: 42 e 43 usam `42`; 44 usa `44`.
 3. **Desfoque na barra superior:** `Shell.BlurEffect` em modo `BACKGROUND`. A barra é um retângulo de ponta a ponta, então não precisa da máscara.
-4. **Relógio à direita:** move o `dateMenu` para a área direita da barra.
-5. **Variante desatualizada:** se a variante aplicada no manifesto for diferente de `variant`, chama `glass-theme apply`.
+4. **Relógio à direita:** move o `dateMenu` para a área direita da barra. Com o pop-cosmic ativo, quem posiciona o relógio é ele (o CLI grava `clock-alignment`): a extensão não o move e, se o pop-cosmic for ligado ou desligado com ela ativa, acompanha o estado ao vivo (`extension-state-changed`): solta o relógio onde o Pop o pôs, ou o assume ao ser desligado.
+5. **Variante aplicada pelo terminal:** o CLI manda. Se a variante aplicada no manifesto for diferente de `variant`, a extensão a adota (grava `variant` sem disparar o apply) e recarrega o CSS. Isso vale no `enable()` e a cada mudança do manifesto, por um `Gio.FileMonitor`; mudanças que chegam com um apply da própria extensão em andamento são ignoradas (o CLI regrava o manifesto com a variante antiga no meio do apply). O monitor exige que a pasta de estado exista, o que o `install` garante.
 6. **Cantos arredondados** (fase 5).
+7. **Miniaturas do cosmic-workspaces** (só com ele ativo): a caixa e o indicador laranja do espaço ativo ganham as cores do tema (`colors.json`) em estilo linha. A folha de uma extensão vence a do tema em toda propriedade em comum, mesmo com mais especificidade e `!important`, então regras no SCSS não bastam.
 
-**Mudança de `variant`:** chama `glass-theme apply <id>` com `Gio.Subprocess` assíncrono e, ao terminar, recarrega o CSS do Shell. Se o comando falhar, mostra uma notificação com a mensagem de erro dele.
+Se um passo do `enable()` lançar, a extensão desfaz o que já fez (inclusive descarrega o CSS) e relança o erro.
 
-**`disable()`:** restaura a folha de estilo anterior, remove o desfoque, devolve o relógio ao lugar e remove os efeitos das janelas. **Nunca reverte o GTK.** O GNOME desliga as extensões a cada bloqueio de tela, e reverter faria os apps piscarem. A reversão do GTK é só com `glass-theme uninstall`.
+**Mudança de `variant`:** chama `glass-theme apply <id>` com `Gio.Subprocess` assíncrono e, ao terminar, recarrega o CSS do Shell. Um apply por vez: pedidos que chegam durante um viram um só (o último, que mantém o recarregamento pedido pelos anteriores). O processo nunca é morto: um `disable()` só descarta o resultado dele, e o próximo apply espera ele sair. Se o comando falhar, mostra uma notificação com a mensagem de erro dele. Se o CLI nem puder ser executado (fora do `~/.local/bin`), o Shell troca de CSS mesmo assim, carregando direto do tema instalado.
+
+**`disable()`:** restaura a folha de estilo anterior, remove o desfoque, devolve o relógio ao lugar, remove os efeitos das janelas e o monitor do manifesto. **Nunca reverte o GTK.** O GNOME desliga as extensões a cada bloqueio de tela, e reverter faria os apps piscarem. A reversão do GTK é só com `glass-theme uninstall`.
 
 **Convívio com o Pop:** `pop-cosmic`, `cosmic-dock` e `pop-shell` carregam folhas de estilo próprias. As sobreposições ficam em `src/shell/_pop.scss`, compilado junto com o CSS do Shell, e as capturas no shell aninhado verificam (seção 8). Se a User Themes estiver ativa, a extensão avisa nas preferências que as duas disputam o tema do Shell.
 
 **Cantos arredondados (fase 5, aprovada no teste de viabilidade; ver `docs/decisions/rounded-corners.md`):**
 - A técnica é a máscara GLSL da paleta (`RoundedMaskEffect`, copiada, não compartilhada), em `extension/roundedCorners.js`. O efeito vai no **ator da superfície** (primeiro filho do `Meta.WindowActor`), não no ator da janela: a sombra que o Mutter desenha em janelas sem CSD fica de fora.
 - A máscara usa o **retângulo do quadro** (`get_frame_rect`) relativo ao do buffer (`get_buffer_rect`) e corta **só os quatro quadrados das quinas**; tudo fora do quadro passa intacto, então a sombra que o GTK desenha no próprio buffer continua. No lugar do recorte entra o pixel de sombra logo fora da quina, para a sombra acompanhar o arco.
-- Ignora janelas em qualquer estado maximizado (inclui meia tela ladrilhada) e em tela cheia (o efeito é removido e volta ao restaurar). Só `NORMAL`, `DIALOG` e `MODAL_DIALOG`. A área da máscara é o tamanho do FBO do efeito (buffer em px do palco mais a folga de 3 px do Clutter no Shell 42, ver a decisão) (certo em X11 e em Wayland, escalas 1 e 2); o raio vira px de palco pela escala do cliente no Wayland (`buffer_rect` / tamanho da superfície) e pela escala do monitor em X11.
+- Ignora janelas em qualquer estado maximizado (inclui meia tela ladrilhada) e em tela cheia (o efeito é removido e volta ao restaurar). Só `NORMAL`, `DIALOG` e `MODAL_DIALOG`. A máscara trabalha no espaço do FBO do efeito (a superfície, com 3 unidades a mais por eixo no Shell 42), com a folga derivada da regra do Clutter (`alvo - ceil(W + 0,75)`: 2 em cima e à esquerda), e os uniforms são escritos só quando a forma muda. O raio vira px de palco pela escala do cliente no Wayland (`buffer_rect` / tamanho da superfície) e pela escala do monitor em X11 (Xorg ou Xwayland), reaplicada quando a janela troca de monitor ou os monitores/escala mudam.
 - Liga e desliga pela chave `round-windows`; o raio (`corner-radius`) vale ao vivo.
-- Limites conhecidos: a borda de foco do Pop Shell é outro ator e não é cortada (ver a decisão). O X11 foi verificado só como cliente do Xwayland (shell aninhado e VMs Wayland); a sessão Xorg real fica para a VM `u42`. Custos de GPU: perda de culling das janelas atrás de uma mascarada e um FBO por janela mascarada, refeito a cada redesenho; medidos com uma janela em redesenho contínuo (razão 0,999 no aninhado, limitado pelo vsync).
+- Limites conhecidos: a borda de foco do Pop Shell é outro ator e não é cortada (ver a decisão). Verificado por um check de pixel na quina (px físicos, tolerância de 1,5; pior desvio 0,56) no Xorg real (`u42`), no Wayland e no Xwayland a 1x (`f44`, `deb43`) e no Wayland e Xwayland a 2x (`f44`); o Xorg a 2x, o modo lógico do Mutter (escala fracionária) e uma troca real de monitor ou de escala não foram medidos. Custos de GPU: perda de culling das janelas atrás de uma mascarada e um FBO por janela mascarada, refeito a cada redesenho; medidos com uma janela em redesenho contínuo (razão 0,999 no aninhado, limitado pelo vsync).
 - Plano B, se um teste futuro reprovar: remover o código e a opção, e recomendar a extensão livre "Rounded Window Corners" (GNOME 40 a 44) nas preferências.
 
 ## 7. Integração com a paleta (fase 4)
@@ -210,6 +223,7 @@ Configurações (`org.gnome.shell.extensions.glass-theme`):
 | Teste | Garante | Onde |
 | :--- | :--- | :--- |
 | `tests/build.sh` | As 10 variantes compilam sem erro para GTK3, GTK4, Shell 42/44 e dock | CI (GitHub Actions) e local |
+| `tests/css_contrast.py` (chamado por `tests/build.sh`) | contraste efetivo do `gtk.css` compilado (GTK3 e GTK4, alfa e opacity compostos sobre a base e o mantle): link, texto sobre o accent (libadwaita, seleção, suggested), dim-label, subtítulos e placeholder ≥ 4,5:1 nas 10 variantes | CI e local |
 | `tests/contrast` | texto/base, `dim_fg`/base e `onAccent`/`selected_bg` ≥ 4,5:1 nas 10 variantes, lendo `dist/<dir>/colors.json` | CI e local |
 | `tests/install.sh` | Roda `install` → `apply` (todas as variantes) → `uninstall` num ambiente isolado: `dbus-run-session` com `HOME`, `XDG_CONFIG_HOME`, `XDG_DATA_HOME` e `XDG_STATE_HOME` temporários (dconf e Flatpak isolados). Compara o estado antes e depois: configurações (com a diferença entre "valor do usuário" e "padrão") e árvore de arquivos. **Precisa ser idêntico.** Também cobre `install` repetido e `uninstall` repetido | CI e local |
 | `tests/gtk-shots.sh` | `gtk3-widget-factory` e `gtk4-widget-factory` no Xvfb, uma captura por variante, para revisão visual | Local |
