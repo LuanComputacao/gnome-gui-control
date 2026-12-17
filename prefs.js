@@ -475,6 +475,18 @@ function buildPrefsWidget() {
         popSwitch
     );
 
+    // Apply theme to the Glass system theme (only when its schema is installed)
+    if (Gio.SettingsSchemaSource.get_default().lookup('org.gnome.shell.extensions.glass-theme', true)) {
+        const sysSwitch = new Gtk.Switch();
+        settings.bind('apply-to-system', sysSwitch, 'active', Gio.SettingsBindFlags.DEFAULT);
+        _addRow(
+            listBox,
+            'Aplicar tema ao sistema',
+            'Troca também o tema dos apps, da barra e do dock (requer o tema Glass)',
+            sysSwitch
+        );
+    }
+
     // 8. GitHub repo for self-update
     const repoBox = new Gtk.Box({orientation: Gtk.Orientation.HORIZONTAL, spacing: 6});
     const repoEntry = new Gtk.Entry({

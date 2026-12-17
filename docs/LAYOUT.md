@@ -114,6 +114,8 @@ Cada regra traz o sintoma que apareceu quando ela foi quebrada. Se um desses sin
     4. README: tabela de cores e imagens (regenere com `dev/docs-images.sh`).
 
     O comando de troca na paleta e a opção nas preferências saem sozinhos de `Themes.THEMES`.
+
+    **Sincronia com o tema do sistema:** com `apply-to-system` ligado, trocar o tema da paleta grava o mesmo id na chave `variant` de `org.gnome.shell.extensions.glass-theme` (`_syncSystemTheme`, sem efeito se o schema não existe). Os ids dos temas precisam ser iguais aos das variantes do Glass. Confira as cores com `gjs -I . dev/palette-sync-check.js`, que compara com `../glass-theme/palettes.json` (sem o projeto, imprime `glass-theme ausente, pulando`).
 20. **Receita das cores:**
     - **Pílula:** gradiente vertical do `accent` clareado 20% com alfa 0.96 até o `accent` com alfa 0.88 (claro) ou 0.86 (escuro). "Clareado 20%" é `c + (255 − c) × 0.2` por canal; por exemplo, `#007aff` vira `rgb(51, 149, 255)`.
     - **Texto sobre a pílula:** `onAccent`. Escolha pelo contraste: no Latte Rose o branco não passa, então ele usa `#1e1e2e`.
@@ -220,7 +222,7 @@ O script captura todos os temas no shell aninhado, renderiza as preferências e 
 | :--- | :--- |
 | `hero-mocha.png` | A captura do tema Mocha inteira; o cursor do canto é tapado com um retalho vizinho. |
 | `themes-catppuccin.png` | Recorte de cada painel (posição tirada de `GGC-PANEL`, com 30 px de margem e cantos arredondados) numa grade 3×2 com rótulos, sobre o fundo claro. |
-| `themes-macos.png` | O mesmo para os dois temas macOS, numa grade 2×1. |
+| `themes-macos.png` | O mesmo para os dois temas macOS, numa grade 2×2 (macOS e Grafite). |
 | `preferences-preview.png` | A janela de preferências (700×1060, sem rolagem), com cantos arredondados e sombra, sobre o fundo escuro. |
 
 Os fundos desfocados (`bg-dark.png` e `bg-light.png`) são gerados uma vez em `$GGC_WORK` (`make_backgrounds` em `dev/lib.sh`). Apague-os para refazer. Revise as imagens antes de commitar; os rótulos das grades estão fixos no script e precisam acompanhar temas novos.

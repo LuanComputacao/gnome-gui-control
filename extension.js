@@ -1,6 +1,6 @@
 /* exported init, enable, disable */
 
-const {Clutter, GLib, GObject, Graphene, Meta, Shell, St} = imports.gi;
+const {Clutter, Gio, GLib, GObject, Graphene, Meta, Shell, St} = imports.gi;
 const Main = imports.ui.main;
 const ExtensionUtils = imports.misc.extensionUtils;
 const Me = ExtensionUtils.getCurrentExtension();
@@ -80,6 +80,8 @@ class CommandPaletteExtension {
 
         for (const key of ['theme', 'enable-blur', 'blur-sigma', 'glass-opacity', 'enable-animations']) {
             const id = this._settings.connect(`changed::${key}`, () => {
+                if (key === 'theme')
+                    this._syncSystemTheme();
                 if (this._isOpen && !this._isClosing)
                     this._applyThemeAndGlass(key === 'theme');
             });
@@ -380,6 +382,16 @@ class CommandPaletteExtension {
         this._panel.set_position(x, y);
         // Line the cloned windows up with what is really behind the panel.
         this._glassClone.set_position(-(this._backdrop.x + x), -(this._backdrop.y + y));
+    }
+
+    _syncSystemTheme() {
+        if (!this._settings.get_boolean('apply-to-system'))
+            return;
+        const source = Gio.SettingsSchemaSource.get_default();
+        if (!source.lookup('org.gnome.shell.extensions.glass-theme', true))
+            return;
+        new Gio.Settings({schema_id: 'org.gnome.shell.extensions.glass-theme'})
+            .set_string('variant', this._settings.get_string('theme'));
     }
 
     _applyThemeAndGlass(swellOnChange) {
