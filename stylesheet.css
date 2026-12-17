@@ -1,4 +1,4 @@
-/* GNOME GUI Control — Apple Liquid Glass + Catppuccin (6 Themes) */
+/* GNOME GUI Control — Apple Liquid Glass + Catppuccin (6) and macOS (2) themes */
 
 .cp-backdrop {
     background-color: rgba(0, 0, 0, 0.14);
@@ -318,5 +318,81 @@
 .cp-theme-mocha .cp-keycap {
     background-color: rgba(17, 17, 27, 0.80);
     color: #cdd6f4;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* ==========================================================================
+   7. macOS Claro (Light · System Blue #007aff)
+   ========================================================================== */
+.cp-theme-macos-light .cp-glass {
+    border: 1px solid rgba(255, 255, 255, 0.85);
+}
+.cp-theme-macos-light .cp-search-box {
+    border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+}
+.cp-theme-macos-light .cp-search-entry {
+    background-color: rgba(255, 255, 255, 0.55);
+    color: #1d1d1f;
+    border: 1px solid rgba(255, 255, 255, 0.75);
+    caret-color: #007aff;
+}
+.cp-theme-macos-light .cp-search-entry:focus {
+    background-color: rgba(255, 255, 255, 0.70);
+    border-color: rgba(0, 122, 255, 0.75);
+}
+.cp-theme-macos-light .cp-selection {
+    background-gradient-direction: vertical;
+    background-gradient-start: rgba(51, 149, 255, 0.96);
+    background-gradient-end: rgba(0, 122, 255, 0.88);
+}
+.cp-theme-macos-light .cp-title,
+.cp-theme-macos-light .cp-icon {
+    color: #1d1d1f;
+}
+.cp-theme-macos-light .cp-row-selected .cp-title,
+.cp-theme-macos-light .cp-row-selected .cp-icon {
+    color: #ffffff;
+}
+.cp-theme-macos-light .cp-keycap {
+    background-color: rgba(255, 255, 255, 0.62);
+    color: #1d1d1f;
+    border: 1px solid rgba(0, 0, 0, 0.12);
+}
+
+/* ==========================================================================
+   8. macOS Escuro (Dark · System Blue #0a84ff)
+   ========================================================================== */
+.cp-theme-macos-dark .cp-glass {
+    border: 1px solid rgba(255, 255, 255, 0.18);
+}
+.cp-theme-macos-dark .cp-search-box {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+}
+.cp-theme-macos-dark .cp-search-entry {
+    background-color: rgba(0, 0, 0, 0.25);
+    color: #f5f5f7;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    caret-color: #f5f5f7;
+}
+.cp-theme-macos-dark .cp-search-entry:focus {
+    background-color: rgba(0, 0, 0, 0.32);
+    border-color: rgba(255, 255, 255, 0.26);
+}
+.cp-theme-macos-dark .cp-selection {
+    background-gradient-direction: vertical;
+    background-gradient-start: rgba(59, 157, 255, 0.96);
+    background-gradient-end: rgba(10, 132, 255, 0.86);
+}
+.cp-theme-macos-dark .cp-title,
+.cp-theme-macos-dark .cp-icon {
+    color: #f5f5f7;
+}
+.cp-theme-macos-dark .cp-row-selected .cp-title,
+.cp-theme-macos-dark .cp-row-selected .cp-icon {
+    color: #ffffff;
+}
+.cp-theme-macos-dark .cp-keycap {
+    background-color: rgba(0, 0, 0, 0.80);
+    color: #f5f5f7;
     border: 1px solid rgba(255, 255, 255, 0.08);
 }

@@ -97,8 +97,6 @@ function _buildPreviewCss(theme, opacityPct) {
     const divider = isLight ? 'rgba(76, 79, 105, 0.10)' : 'rgba(255, 255, 255, 0.10)';
     const pillTop = Themes.hexToRgba(_lighten(theme.accent, 0.2), 0.96);
     const pillBottom = Themes.hexToRgba(theme.accent, isLight ? 0.88 : 0.86);
-    // White on rose fails contrast, as in stylesheet.css.
-    const onAccent = !isLight ? theme.base : theme.id === 'latte-rose' ? '#1e1e2e' : '#ffffff';
     const keyBg = isLight ? 'rgba(255, 255, 255, 0.62)' : Themes.hexToRgba(theme.crust, 0.80);
     const keyBorder = isLight ? 'rgba(76, 79, 105, 0.18)' : 'rgba(255, 255, 255, 0.08)';
     const shadow = isLight ? 'rgba(76, 79, 105, 0.24)' : 'rgba(0, 0, 0, 0.48)';
@@ -176,7 +174,7 @@ function _buildPreviewCss(theme, opacityPct) {
         }
         .ggc-preview-row-selected .ggc-preview-icon,
         .ggc-preview-row-selected .ggc-preview-title {
-            color: ${onAccent};
+            color: ${theme.onAccent};
         }
         .ggc-preview-keycap {
             border-radius: 5px;
@@ -406,8 +404,8 @@ function buildPrefsWidget() {
     });
     _addRow(
         listBox,
-        'Tema Catppuccin',
-        'Escolha entre 3 temas claros (Latte) e 3 escuros (Frappé, Macchiato, Mocha)',
+        'Tema',
+        'Catppuccin (3 claros e 3 escuros) ou macOS (claro e escuro)',
         themeDropdown
     );
 

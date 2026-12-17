@@ -1,7 +1,7 @@
 {
   "uuid": "gnome-gui-control@luancomputacao",
   "name": "GNOME GUI Control",
-  "description": "VS Code-style Command Palette for GNOME Shell with Apple Liquid Glass styling, 6 Catppuccin light/dark themes, and native window & workspace controls.",
+  "description": "VS Code-style Command Palette for GNOME Shell with Apple Liquid Glass styling, 8 light/dark themes (6 Catppuccin, 2 macOS), and native window & workspace controls.",
   "shell-version": [
     "42",
     "43",

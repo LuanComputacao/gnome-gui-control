@@ -434,12 +434,12 @@ function loadCommands(settings) {
         });
     }
 
-    // Live theme switcher commands for all 6 Catppuccin themes
+    // Live theme switcher commands (Catppuccin and macOS)
     for (const theme of Themes.THEMES) {
         commands.push({
             category: 'Tema',
             title: `Tema: ${theme.label}`,
-            keywords: `theme tema catppuccin ${theme.id} ${theme.mode} claro escuro light dark`,
+            keywords: `theme tema ${theme.id} ${theme.mode} claro escuro light dark`,
             keys: [theme.mode === 'light' ? 'Claro' : 'Escuro'],
             action: () => {
                 if (settings)

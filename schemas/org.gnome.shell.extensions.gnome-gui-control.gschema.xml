@@ -15,8 +15,10 @@
         <choice value="frappe"/>
         <choice value="macchiato"/>
         <choice value="mocha"/>
+        <choice value="macos-light"/>
+        <choice value="macos-dark"/>
       </choices>
-      <summary>Catppuccin theme variant (3 light, 3 dark)</summary>
+      <summary>Theme: Catppuccin (3 light, 3 dark) or macOS (light, dark)</summary>
     </key>
 
     <key name="enable-blur" type="b">

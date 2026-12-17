@@ -1,5 +1,7 @@
 /* exported THEMES, THEME_MAP, getTheme, hexToRgba, glassGradient */
 
+// onAccent: text color on the selection pill (mirrors stylesheet.css).
+
 var THEMES = [
     {
         id: 'latte',
@@ -11,6 +13,7 @@ var THEMES = [
         text: '#4c4f69',
         subtext: '#6c6f85',
         accent: '#1e66f5',
+        onAccent: '#ffffff',
     },
     {
         id: 'latte-mauve',
@@ -22,6 +25,7 @@ var THEMES = [
         text: '#4c4f69',
         subtext: '#6c6f85',
         accent: '#8839ef',
+        onAccent: '#ffffff',
     },
     {
         id: 'latte-rose',
@@ -33,6 +37,7 @@ var THEMES = [
         text: '#4c4f69',
         subtext: '#6c6f85',
         accent: '#ea76cb',
+        onAccent: '#1e1e2e', // white on rose fails contrast
     },
     {
         id: 'frappe',
@@ -44,6 +49,7 @@ var THEMES = [
         text: '#c6d0f5',
         subtext: '#a5adce',
         accent: '#8caaee',
+        onAccent: '#303446',
     },
     {
         id: 'macchiato',
@@ -55,6 +61,7 @@ var THEMES = [
         text: '#cad3f5',
         subtext: '#a5adcb',
         accent: '#b7bdf8',
+        onAccent: '#24273a',
     },
     {
         id: 'mocha',
@@ -66,6 +73,32 @@ var THEMES = [
         text: '#cdd6f4',
         subtext: '#a6adc8',
         accent: '#cba6f7',
+        onAccent: '#1e1e2e',
+    },
+    // macOS appearances (system grays, default Blue accent, white text on selection).
+    {
+        id: 'macos-light',
+        label: 'macOS Claro (Azul)',
+        mode: 'light',
+        base: '#f2f2f7',
+        mantle: '#e5e5ea',
+        crust: '#d1d1d6',
+        text: '#1d1d1f',
+        subtext: '#6e6e73',
+        accent: '#007aff',
+        onAccent: '#ffffff',
+    },
+    {
+        id: 'macos-dark',
+        label: 'macOS Escuro (Azul)',
+        mode: 'dark',
+        base: '#2c2c2e',
+        mantle: '#1c1c1e',
+        crust: '#000000',
+        text: '#f5f5f7',
+        subtext: '#98989d',
+        accent: '#0a84ff',
+        onAccent: '#ffffff',
     },
 ];
 

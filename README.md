@@ -2,7 +2,7 @@
 
 # GNOME GUI Control
 
-**Command Palette estilo VS Code para GNOME Shell com estética Apple Liquid Glass, 6 temas Catppuccin (claro e escuro), controle nativo de janelas/workspaces e auto-atualização.**
+**Command Palette estilo VS Code para GNOME Shell com estética Apple Liquid Glass, 8 temas (6 Catppuccin e macOS claro/escuro), controle nativo de janelas/workspaces e auto-atualização.**
 
 ![GNOME Shell 42-44](https://img.shields.io/badge/GNOME%20Shell-42%20%E2%80%93%2044-4A86CF?style=flat-square&logo=gnome&logoColor=white)
 ![Catppuccin 6 Themes](https://img.shields.io/badge/Catppuccin-6%20Themes-CBA6F7?style=flat-square)
@@ -26,7 +26,7 @@ O **GNOME GUI Control** traz uma **Command Palette centralizada** (`Super + Shif
 - **Estética Apple Liquid Glass:** painel translúcido com brilho especular na borda, barra de busca em cápsula, desfoque gaussiano ao vivo (`Shell.BlurEffect`) recortado nos cantos arredondados e seleção líquida: ao trocar de item, a pílula estica até o próximo e balança ao assentar, como no iOS.
 - **Execução nativa (X11 e Wayland):** controla workspaces, janelas e monitores diretamente pelas APIs do Mutter/GNOME Shell (sem depender de `xdotool`).
 - **Leitura dinâmica de atalhos:** lê os atalhos reais configurados no `GSettings` da sua sessão (incluindo atalhos do Pop Shell, quando instalado).
-- **6 temas Catppuccin (3 claros + 3 escuros):** alterne ao vivo pela própria paleta ou pela janela de preferências.
+- **8 temas:** 6 Catppuccin (3 claros + 3 escuros) e macOS Claro/Escuro. Alterne ao vivo pela própria paleta ou pela janela de preferências.
 - **Auto-atualização (Self-Update):** atualize a extensão diretamente pela listagem de comandos usando o último release publicado no GitHub.
 
 ---
@@ -45,6 +45,17 @@ Baseados na [paleta oficial Catppuccin](https://catppuccin.com/palette/):
 | **Catppuccin Frappé** | Escuro | `#303446` | `#292c3c` | `#232634` | `#c6d0f5` | `#8caaee` |
 | **Catppuccin Macchiato** | Escuro | `#24273a` | `#1e2030` | `#181926` | `#cad3f5` | `#b7bdf8` |
 | **Catppuccin Mocha** | Escuro | `#1e1e2e` | `#181825` | `#11111b` | `#cdd6f4` | `#cba6f7` |
+
+## Temas macOS (Claro & Escuro)
+
+Baseados nas aparências do macOS: cinzas do sistema, cor de destaque Azul padrão e texto branco na seleção:
+
+![Temas macOS](docs/images/themes-macos.png)
+
+| Tema | Modo | Base | Mantle | Crust | Text | Accent |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **macOS Claro** | Claro | `#f2f2f7` | `#e5e5ea` | `#d1d1d6` | `#1d1d1f` | `#007aff` |
+| **macOS Escuro** | Escuro | `#2c2c2e` | `#1c1c1e` | `#000000` | `#f5f5f7` | `#0a84ff` |
 
 ---
 
