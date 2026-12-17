@@ -35,10 +35,12 @@ fi
 
 # 2. Shell aninhado (XDG_DATA_HOME faz ele carregar a cópia de teste).
 LOG=$WORK/shell.log
-XDG_DATA_HOME=$WORK/share MUTTER_DEBUG_DUMMY_MODE_SPECS=$SIZE GGC_WORK=$WORK \
+set -m  # grupo de processos próprio: o trap encerra também o que o barramento de teste ativou
+GIO_USE_VFS=local GVFS_DISABLE_FUSE=1 XDG_DATA_HOME=$WORK/share MUTTER_DEBUG_DUMMY_MODE_SPECS=$SIZE GGC_WORK=$WORK \
     dbus-run-session -- bash -c "${BOOT:-exec} gnome-shell --nested --wayland" > "$LOG" 2>&1 &
 SPID=$!
-trap 'pkill -P $SPID 2>/dev/null; kill $SPID 2>/dev/null' EXIT
+set +m
+trap 'kill -- -$SPID 2>/dev/null' EXIT INT TERM
 
 # 3. Uma captura por marcador, até GGC-DONE (ou 90 s).
 WID=; n=0
