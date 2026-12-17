@@ -80,11 +80,10 @@ class CommandPaletteExtension {
             () => this.toggle()
         );
 
-        this._syncSystemTheme();
-
-        for (const key of ['theme', 'enable-blur', 'blur-sigma', 'glass-opacity', 'enable-animations']) {
+        // No sync here: a `glass-theme apply` from the terminal must survive an unlock/re-enable.
+        for (const key of ['theme', 'apply-to-system', 'enable-blur', 'blur-sigma', 'glass-opacity', 'enable-animations']) {
             const id = this._settings.connect(`changed::${key}`, () => {
-                if (key === 'theme')
+                if (key === 'theme' || key === 'apply-to-system')
                     this._syncSystemTheme();
                 if (this._isOpen && !this._isClosing)
                     this._applyThemeAndGlass(key === 'theme');

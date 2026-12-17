@@ -12,24 +12,42 @@ function _testHarness() {
         const src = Gio.SettingsSchemaSource.new_from_directory(schemaDir.get_path(), Gio.SettingsSchemaSource.get_default(), false);
         const glass = new Gio.Settings({settings_schema: src.lookup('org.gnome.shell.extensions.glass-theme', false)});
         const fails = [];
-        // enable(): opção ligada e variantes divergentes (feito no dconf isolado).
-        e._settings.set_boolean('apply-to-system', true);
-        for (const id of ['macos-graphite-dark', 'mocha', 'latte']) {
-            e._settings.set_string('theme', id);
-            if (glass.get_string('variant') !== id)
-                fails.push(`tema ${id}: variant=${glass.get_string('variant')}`);
+        const S = e._settings;  // o disable() zera e._settings
+        const variant = () => glass.get_string('variant');
+        // ligar a opção grava a variante do tema atual (a opção começa desligada).
+        S.set_boolean('apply-to-system', false);
+        S.set_string('theme', 'mocha');
+        glass.set_string('variant', 'latte');
+        S.set_boolean('apply-to-system', true);
+        if (variant() !== 'mocha')
+            fails.push(`ligar a opção: variant=${variant()}`);
+        // trocar o tema com a opção ligada grava.
+        for (const id of ['macos-graphite-dark', 'latte']) {
+            S.set_string('theme', id);
+            if (variant() !== id)
+                fails.push(`tema ${id}: variant=${variant()}`);
         }
         // opção desligada: não mexe.
-        e._settings.set_boolean('apply-to-system', false);
-        e._settings.set_string('theme', 'mocha');
-        if (glass.get_string('variant') !== 'latte')
-            fails.push(`com a opção desligada a variant mudou para ${glass.get_string('variant')}`);
-        // enable() com divergência: sincroniza.
-        e._settings.set_boolean('apply-to-system', true);
+        S.set_boolean('apply-to-system', false);
+        S.set_string('theme', 'mocha');
+        if (variant() !== 'latte')
+            fails.push(`com a opção desligada a variant mudou para ${variant()}`);
+        // enable() com divergência e opção ligada NÃO grava (o CLI manda).
+        S.set_boolean('apply-to-system', true);
+        glass.set_string('variant', 'frappe');
         e.disable();
         e.enable();
-        if (glass.get_string('variant') !== 'mocha')
-            fails.push(`enable() não sincronizou: variant=${glass.get_string('variant')}`);
+        if (variant() !== 'frappe')
+            fails.push(`enable() gravou a variant: ${variant()}`);
+        // o sinal religado no enable() continua funcionando; o disable() o desconecta.
+        S.set_string('theme', 'latte');
+        if (variant() !== 'latte')
+            fails.push(`após enable(), trocar o tema não gravou: variant=${variant()}`);
+        e.disable();
+        S.set_string('theme', 'mocha');
+        if (variant() !== 'latte')
+            fails.push(`após disable() o sinal ainda grava: variant=${variant()}`);
+        e.enable();
         log(fails.length ? `GGC-CHECK FALHOU: ${fails.join('; ')}` : 'GGC-CHECK ok');
         log('GGC-DONE');
         return GLib.SOURCE_REMOVE;
