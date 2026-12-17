@@ -61,7 +61,7 @@ Baseados nas aparências do macOS: cinzas do sistema, cor de destaque Azul ou Gr
 
 ### Aplicar tema ao sistema
 
-Com o tema [Glass](../glass-theme) instalado, a opção **Aplicar tema ao sistema** (nas preferências) troca também o tema dos apps, da barra e do dock sempre que você muda o tema da paleta. Sem o Glass, a opção nem aparece.
+Com a extensão **Glass Theme** (`glass-theme@luancomputacao`, projeto `glass-theme`; instale com `glass-theme install`) instalada, a opção **Aplicar tema ao sistema** (nas preferências) troca também o tema dos apps, da barra e do dock sempre que você muda o tema da paleta. Sem o Glass, a opção nem aparece.
 
 ---
 
