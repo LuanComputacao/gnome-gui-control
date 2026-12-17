@@ -1,0 +1,48 @@
+#!/bin/bash
+# Roda o código atual da extensão num GNOME Shell aninhado, com um harness que
+# dirige a paleta, e captura a tela a cada "GGC-SHOT <nome>" que o harness logar.
+#
+# uso: dev/nested.sh dev/harness/<nome>.js
+# saída: $GGC_WORK/shots/<nome>.png (padrão /tmp/ggc-test) e as linhas GGC-* do log
+#
+# Requer sessão X11 (a captura usa "import" na janela do shell aninhado) e a
+# extensão habilitada no dconf do usuário: o shell aninhado lê o dconf real.
+set -u
+. "$(dirname "$0")/lib.sh"
+HARNESS=${1:?uso: dev/nested.sh dev/harness/<nome>.js}
+need gnome-shell dbus-run-session xwininfo import glib-compile-schemas
+make_backgrounds
+
+# 1. Cópia de teste: o repo atual + o harness chamado logo depois do enable().
+mkdir -p "$EXT/schemas" "$WORK/shots"
+cp "$REPO"/{metadata.json,extension.js,commands.js,themes.js,liquid.js,updater.js,prefs.js,stylesheet.css} "$EXT/"
+cp "$REPO"/schemas/*.xml "$EXT/schemas/" && glib-compile-schemas "$EXT/schemas/" || exit 1
+sed -i 's/^        _extension.enable();/        _extension.enable(); _testHarness();/' "$EXT/extension.js"
+grep -q '_testHarness();' "$EXT/extension.js" || { echo "não achei '_extension.enable();' em extension.js"; exit 1; }
+cat "$HARNESS" >> "$EXT/extension.js"
+rm -f "$WORK"/shots/*.png
+
+# 2. Shell aninhado (XDG_DATA_HOME faz ele carregar a cópia de teste).
+LOG=$WORK/shell.log
+XDG_DATA_HOME=$WORK/share MUTTER_DEBUG_DUMMY_MODE_SPECS=$SIZE GGC_WORK=$WORK \
+    dbus-run-session -- gnome-shell --nested --wayland > "$LOG" 2>&1 &
+SPID=$!
+trap 'pkill -P $SPID 2>/dev/null; kill $SPID 2>/dev/null' EXIT
+
+# 3. Uma captura por marcador, até GGC-DONE (ou 90 s).
+WID=; n=0
+for _ in $(seq 900); do
+    mapfile -t names < <(grep -o 'GGC-SHOT [A-Za-z0-9_.-]*' "$LOG" | cut -d' ' -f2)
+    while [ $n -lt ${#names[@]} ]; do
+        [ -n "$WID" ] || WID=$(xwininfo -root -tree | grep -E " ${SIZE}\+" | grep -v 'has no name' | head -1 | awk '{print $1}')
+        import -window "$WID" "$WORK/shots/${names[$n]}.png"
+        n=$((n + 1))
+    done
+    grep -q 'GGC-DONE' "$LOG" && break
+    sleep 0.1
+done
+grep -q 'GGC-DONE' "$LOG" || echo "AVISO: o harness não terminou (sem GGC-DONE em 90 s)"
+
+grep -oE '(GGC-|JS ERROR|JS WARNING).*' "$LOG"
+grep -E 'CRITICAL|WARNING' "$LOG" | grep -E 'cp-|gnome-gui-control' | head -5
+echo "capturas: $(ls "$WORK"/shots/ 2>/dev/null | tr '\n' ' ')"

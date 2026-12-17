@@ -103,6 +103,10 @@ Em **Wayland**, faça logout e login novamente antes de rodar `make enable`.
 - **`Enter`**: executar comando selecionado ou aplicar tema ao vivo
 - **`Esc`** ou clique fora do painel: fechar
 
+## Desenvolvimento
+
+Antes de mexer no visual (paleta, vidro, animação, temas ou preferências), leia **[docs/LAYOUT.md](docs/LAYOUT.md)**. Ele traz a anatomia da paleta, as regras que evitam bugs já corrigidos e como testar num GNOME Shell aninhado (`dev/nested.sh`), renderizar as preferências (`dev/prefs.sh`) e regenerar as imagens desta página (`dev/docs-images.sh`).
+
 ## Licença
 
 MIT — veja [LICENSE](LICENSE).
